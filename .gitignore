@@ -1,0 +1,24 @@
+# env / secrets
+.env
+.env.*
+!.env.example
+
+# python
+__pycache__/
+*.py[cod]
+.venv/
+.uv/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+
+# data & vector store (don't commit source docs or local DBs)
+data/raw/*
+!data/raw/README.md
+data/processed/*
+!data/processed/.gitkeep
+.chroma/
+chroma/
+
+# os
+.DS_Store
