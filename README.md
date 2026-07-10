@@ -20,7 +20,7 @@ Working CLI product:
 - OpenAI embeddings
 - Chroma persistent vector storage
 - dense vector retrieval
-- Claude answer generation with inline page citations
+- OpenAI answer generation with inline page citations
 - unit tests and lint checks
 
 See [`ROADMAP.md`](./ROADMAP.md) for the capability plan and evaluation targets.
@@ -30,7 +30,7 @@ See [`ROADMAP.md`](./ROADMAP.md) for the capability plan and evaluation targets.
 | Layer | Choice |
 |---|---|
 | Language / packaging | Python 3.11+ · `uv` |
-| Generation | Anthropic Claude via API |
+| Generation | OpenAI via API |
 | Embeddings | OpenAI `text-embedding-3-large` |
 | Vector store | Chroma |
 | Configuration | `pydantic-settings` + `.env` |
@@ -44,7 +44,7 @@ See [`ROADMAP.md`](./ROADMAP.md) for the capability plan and evaluation targets.
 uv sync --extra dev
 
 # 2. set keys
-cp .env.example .env   # then fill in ANTHROPIC_API_KEY and OPENAI_API_KEY
+cp .env.example .env   # then fill in OPENAI_API_KEY and SEC_USER_AGENT
 
 # 3. add a source PDF
 # save it under data/raw/, for example data/raw/apple-10k.pdf

@@ -6,11 +6,11 @@ numbers used), which makes answer quality measurable in an evaluation harness.
 
 from __future__ import annotations
 
-from anthropic import Anthropic
+from openai import OpenAI
 
 from .config import settings
 
-_client: Anthropic | None = None
+_client: OpenAI | None = None
 
 SYSTEM_PROMPT = (
     "You are a document-analysis assistant. Answer the user's question using ONLY "
@@ -20,12 +20,12 @@ SYSTEM_PROMPT = (
 )
 
 
-def _get_client() -> Anthropic:
+def _get_client() -> OpenAI:
     global _client
     if _client is None:
-        if not settings.anthropic_api_key:
-            raise RuntimeError("ANTHROPIC_API_KEY not set — copy .env.example to .env.")
-        _client = Anthropic(api_key=settings.anthropic_api_key)
+        if not settings.openai_api_key:
+            raise RuntimeError("OPENAI_API_KEY not set — copy .env.example to .env.")
+        _client = OpenAI(api_key=settings.openai_api_key)
     return _client
 
 
@@ -41,15 +41,15 @@ def generate_answer(question: str, chunks: list[dict]) -> str:
     """Produce a grounded, cited answer from the retrieved context."""
     client = _get_client()
     context = _format_context(chunks)
-    msg = client.messages.create(
+    msg = client.chat.completions.create(
         model=settings.generation_model,
         max_tokens=1024,
-        system=SYSTEM_PROMPT,
         messages=[
+            {"role": "system", "content": SYSTEM_PROMPT},
             {
                 "role": "user",
                 "content": f"Context passages:\n\n{context}\n\nQuestion: {question}",
             }
         ],
     )
-    return "".join(block.text for block in msg.content if block.type == "text")
+    return msg.choices[0].message.content or ""

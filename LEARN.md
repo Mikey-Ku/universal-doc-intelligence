@@ -52,7 +52,7 @@ Open `src/docintel/` and follow the flow. Two phases:
    closest chunks.
 6. `generate.py` → `generate_answer()` builds a prompt: the retrieved chunks as context +
    your question, with a system prompt that forces "answer only from context, cite pages."
-   Sends it to Claude, returns the grounded answer.
+   Sends it to OpenAI, returns the grounded answer.
 
 `pipeline.py` is the conductor: `--index <pdf>` runs Phase A; a question runs Phase B.
 

@@ -12,12 +12,12 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
-    anthropic_api_key: str = ""
     openai_api_key: str = ""
     cohere_api_key: str = ""
     langsmith_api_key: str = ""
+    sec_user_agent: str = ""
 
-    generation_model: str = "claude-sonnet-4-6"
+    generation_model: str = "gpt-4o-mini"
     embedding_model: str = "text-embedding-3-large"
 
     # paths

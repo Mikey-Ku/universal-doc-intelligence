@@ -12,14 +12,13 @@ from __future__ import annotations
 
 import argparse
 import json
-import os
 from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
-from docintel.config import REPO_ROOT
+from docintel.config import REPO_ROOT, settings
 
 SEC_TICKER_URL = "https://www.sec.gov/files/company_tickers.json"
 SEC_SUBMISSIONS_URL = "https://data.sec.gov/submissions/CIK{cik}.json"
@@ -255,7 +254,7 @@ def _parse_args() -> argparse.Namespace:
     )
     parser.add_argument(
         "--user-agent",
-        default=os.getenv("SEC_USER_AGENT", ""),
+        default=settings.sec_user_agent,
         help="Required by SEC fair-access policy. Example: 'Name email@example.com'",
     )
     return parser.parse_args()

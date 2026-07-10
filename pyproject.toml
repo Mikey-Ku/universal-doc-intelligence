@@ -5,8 +5,7 @@ description = "Universal Document Intelligence Platform — configurable RAG for
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
-    "anthropic>=0.40",        # Claude Sonnet 4.6 generation
-    "openai>=1.40",           # text-embedding-3-large
+    "openai>=1.40",           # embeddings + grounded answer generation
     "chromadb>=0.5",          # dev vector store
     "pypdf>=5.0",             # 10-K PDF -> text
     "tiktoken>=0.8",          # token-aware chunking

@@ -9,7 +9,7 @@ This file tracks product capabilities, not a time-based schedule.
 - [x] OpenAI embedding client
 - [x] persistent Chroma vector store
 - [x] dense vector retrieval
-- [x] Anthropic generation with context-only citation prompt
+- [x] OpenAI generation with context-only citation prompt
 - [x] CLI entry point for indexing and question answering
 - [x] unit tests for chunking behavior
 
