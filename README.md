@@ -58,7 +58,7 @@ uv run python -m docintel.pipeline "What were Apple's total net sales in fiscal 
 
 ## Quality Checks
 
-Current local verification: **7 passing tests**, Ruff clean, and source/test compilation
+Current local verification: **13 passing tests**, Ruff clean, and source/test compilation
 clean.
 
 ```bash
@@ -67,12 +67,28 @@ uv run ruff check .
 uv run python -m compileall src tests
 ```
 
+## Public Source Collection
+
+The project includes a first connector for official SEC EDGAR filings, useful for
+competitor-analysis corpora across public companies.
+
+```bash
+uv run python -m docintel.sources.sec AAPL MSFT GOOGL AMZN NVDA \
+  --forms 10-K 10-Q 8-K \
+  --limit 2 \
+  --manifest data/manifests/sec_ai_competitors.jsonl \
+  --user-agent "Your Name your-email@example.com"
+```
+
+Add `--download` to save primary filing documents into ignored `data/raw/sec/`.
+
 ## Layout
 
 ```
 src/docintel/     pipeline modules: ingest → chunk → embed → store → retrieve → generate
 docs/technical_notes/  technical notes and decision records
 data/raw/         source documents (gitignored)
+data/manifests/   public source metadata manifests
 tests/            unit tests
 ```
 
