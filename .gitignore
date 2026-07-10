@@ -3,6 +3,13 @@
 .env.*
 !.env.example
 
+# local agent / workspace instructions
+CLAUDE.md
+CLAUDE.local.md
+AGENTS.local.md
+.claude/
+.codex/
+
 # python
 __pycache__/
 *.py[cod]
@@ -19,6 +26,12 @@ data/processed/*
 !data/processed/.gitkeep
 .chroma/
 chroma/
+
+# generated reports / local run outputs
+reports/generated/
+evals/results/
+*.trace.json
+*.local.json
 
 # os
 .DS_Store

@@ -1,0 +1,62 @@
+{
+  "$schema": "https://aka.ms/codetour-schema",
+  "title": "01 — How the RAG pipeline works",
+  "description": "A click-through tour of the RAG pipeline, following a question from PDF to cited answer. Read LEARN.md alongside this.",
+  "steps": [
+    {
+      "file": "src/docintel/pipeline.py",
+      "line": 28,
+      "description": "**Start here: the conductor.** `index_document()` runs the build phase (steps 1–4): ingest → chunk → embed → store. You run this once per document. Notice it's just calling each stage in order — the pipeline is deliberately simple to read."
+    },
+    {
+      "file": "src/docintel/ingest.py",
+      "line": 25,
+      "description": "**Step 1 — ingest.** Open the PDF and pull out text, one `Page` per page. The page number travels with the text so cited answers can point back to the source document."
+    },
+    {
+      "file": "src/docintel/chunk.py",
+      "line": 8,
+      "description": "**Step 2 — chunk.** The current chunker uses fixed token windows with overlap. Chunk size and overlap are configurable because retrieval quality depends heavily on this trade-off."
+    },
+    {
+      "file": "src/docintel/chunk.py",
+      "line": 38,
+      "description": "The chunker encodes each page, slices it into overlapping windows, and decodes each window back into text. Large chunks preserve context but can be noisy; small chunks are precise but may lose meaning."
+    },
+    {
+      "file": "src/docintel/embed.py",
+      "line": 24,
+      "description": "**Step 3 — embed.** Each chunk's text is sent to OpenAI's `text-embedding-3-large`, which returns a vector (a list of numbers capturing meaning). Batched to stay efficient. Similar meaning → similar vectors; that's what makes search-by-meaning possible."
+    },
+    {
+      "file": "src/docintel/store.py",
+      "line": 23,
+      "description": "**Step 4 — store.** `upsert()` saves chunks + their vectors into Chroma, a local vector database. Note the metadata (doc_id, page_number) travels with each chunk — that's how the final answer can cite a page."
+    },
+    {
+      "file": "src/docintel/store.py",
+      "line": 36,
+      "description": "`query()` is the search itself: given a question's vector, return the top-k closest chunks by cosine similarity. This is the 'retrieval' in Retrieval-Augmented Generation."
+    },
+    {
+      "file": "src/docintel/retrieve.py",
+      "line": 13,
+      "description": "**Step 5 — retrieve.** Embed the *question* with the same model, then call the store's `query()`. The question and the chunks now live in the same vector space, so 'closeness' is meaningful."
+    },
+    {
+      "file": "src/docintel/generate.py",
+      "line": 16,
+      "description": "**Step 6 — generate (the grounding rules).** This system prompt is the backbone of answer quality: answer ONLY from the provided passages, say so if the answer is not there, and cite page numbers."
+    },
+    {
+      "file": "src/docintel/generate.py",
+      "line": 41,
+      "description": "`generate_answer()` formats the retrieved chunks as context, appends your question, and sends it to Claude Sonnet 4.6. The model reads your document's relevant passages and answers with `[p.N]` citations."
+    },
+    {
+      "file": "src/docintel/pipeline.py",
+      "line": 41,
+      "description": "**Back to the conductor.** `answer()` runs the query phase (steps 5–6): retrieve → generate. That's the full loop: index a document once, then ask grounded questions against the stored index."
+    }
+  ]
+}

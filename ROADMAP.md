@@ -1,35 +1,42 @@
-# Roadmap — Universal Document Intelligence Platform
+# Product Plan — Universal Document Intelligence Platform
 
-> Canonical source of truth (the Notion Roadmap page mirrors this). 12 weeks, ~150h.
+This file tracks product capabilities, not a time-based schedule.
 
-## Phases
+## Implemented
 
-- [ ] **Weeks 1–2 — Foundation + naive pipeline** *(current)*
-  - End-to-end naive RAG on Apple's 10-K: ingest → chunk → embed → store (Chroma) → retrieve → generate (Claude) → answer with citations.
-  - First learning-log entries: tokenization, embeddings, chunking *(Michael drafts)*.
-- [ ] **Weeks 3–4 — Retrieval quality**
-  - Hybrid search (dense + `rank_bm25`), Cohere reranking, query rewriting, inline citations.
-- [ ] **Weeks 5–6 — Evaluation framework**
-  - Eval harness + finance eval set *(Michael writes every question)* + vanilla-LLM baselines. Metrics: faithfulness, answer relevance, context precision/recall, cost, latency.
-- [ ] **Weeks 7–8 — Domain pluggability**
-  - Refactor to domain-configurable; add legal + healthcare eval sets.
-- [ ] **Weeks 9–10 — Production polish**
-  - Streamlit UI, LangSmith observability, Docker, deploy (Railway/Fly.io), local-model baseline.
-- [ ] **Weeks 11–12 — Ship**
-  - Blog post *(Michael first draft)*, demo video, README polish, public release.
+- [x] PDF ingestion with page-level metadata
+- [x] token-window chunking with configurable chunk size and overlap
+- [x] OpenAI embedding client
+- [x] persistent Chroma vector store
+- [x] dense vector retrieval
+- [x] Anthropic generation with context-only citation prompt
+- [x] CLI entry point for indexing and question answering
+- [x] unit tests for chunking behavior
 
-## Cut-scope triggers
+## Next Product Capabilities
 
-- Behind by week 6 → cut a domain (drop to two), **never** cut eval rigor.
-- v1 explicitly excludes: agents, fine-tuning, graph-RAG.
+- [ ] reproducible eval dataset with expected answers and source pages
+- [ ] evaluation harness for retrieval accuracy, answer grounding, latency, and API cost
+- [ ] no-document / vanilla-LLM baseline comparison
+- [ ] improved chunking strategy based on eval results
+- [ ] hybrid retrieval with dense vectors plus sparse keyword matching
+- [ ] optional reranking stage for retrieved candidates
+- [ ] small UI or API wrapper for demos
+- [ ] example report with measured results
 
-## Component inventory (build order)
+## Component Inventory
 
-1. `ingest` — PDF → clean text (+ page/section metadata)
-2. `chunk` — text → chunks **(Michael's decision: strategy, size, overlap)**
+1. `ingest` — PDF → clean text with page metadata
+2. `chunk` — text → overlapping token chunks
 3. `embed` — chunks → vectors (OpenAI `text-embedding-3-large`)
 4. `store` — vectors → Chroma collection
 5. `retrieve` — query → top-k chunks
-6. `generate` — chunks + query → grounded answer with citations (Claude Sonnet 4.6)
+6. `generate` — chunks + query → grounded answer with citations
 7. `pipeline` — wires 1–6 into one CLI entry point
-8. `evals/` — harness + question sets + baselines *(weeks 5+)*
+8. `evals/` — planned harness, question sets, and baselines
+
+## Scope Boundaries
+
+- The current system is RAG, not fine-tuning.
+- Claims about accuracy should be backed by the eval harness before being published.
+- Source documents, vector stores, and secrets stay out of git.

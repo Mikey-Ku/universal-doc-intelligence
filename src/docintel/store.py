@@ -1,7 +1,6 @@
-"""Stage 4 — store: chunks + vectors -> Chroma collection (dev vector store).
+"""Stage 4 — store: chunks + vectors -> Chroma collection.
 
-Foundation stage. Uses a persistent local Chroma client so the index survives
-between runs. Swapped for Qdrant in the production phase (weeks 9-10).
+Uses a persistent local Chroma client so the index survives between runs.
 """
 
 from __future__ import annotations

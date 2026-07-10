@@ -2,7 +2,7 @@
 
 Drop source documents here. They are **gitignored** (never committed).
 
-## Week 1 — Apple 10-K
+## Example: Apple 10-K
 
 Download Apple Inc.'s fiscal-2023 Form 10-K (annual report) and save it as:
 

@@ -1,16 +1,8 @@
 """Stage 2 — chunk: page text -> retrievable chunks.
 
-⚠️  THIS IS A PROJECT-DECISION STAGE — it's Michael's to own (hard rule #2).
-Chunking strategy is one of the highest-leverage decisions in a RAG system and a
-classic interview topic. The naive token-window chunker below is a *placeholder v0*
-so the pipeline runs end-to-end. Before week 2 closes, Michael should:
-
-  TODO(michael): decide and DEFEND the chunking strategy. Questions to answer in
-    your own words (this becomes a learning-log entry + Notion concept):
-      - Fixed-size vs. recursive/structural vs. semantic chunking? Why for a 10-K?
-      - Chunk size and overlap — what tradeoff are you making (recall vs. precision vs. cost)?
-      - What metadata travels with each chunk, and why does retrieval need it?
-    Then replace / tune `chunk_pages` and write up the reasoning.
+The current implementation uses a fixed token window with overlap. This keeps the
+baseline pipeline simple and gives the evaluation harness a clear starting point.
+Tune chunk size, overlap, and metadata once retrieval results are measured.
 """
 
 from __future__ import annotations
@@ -21,7 +13,7 @@ import tiktoken
 
 from .ingest import Page
 
-# v0 placeholder defaults — tune these as part of the chunking decision.
+# Baseline defaults. Tune with retrieval and answer-quality measurements.
 DEFAULT_CHUNK_TOKENS = 512
 DEFAULT_OVERLAP_TOKENS = 64
 _ENCODER = tiktoken.get_encoding("cl100k_base")
@@ -40,7 +32,7 @@ def chunk_pages(
     chunk_tokens: int = DEFAULT_CHUNK_TOKENS,
     overlap_tokens: int = DEFAULT_OVERLAP_TOKENS,
 ) -> list[Chunk]:
-    """Naive token-window chunker (v0 placeholder — see module docstring).
+    """Token-window chunker with overlap.
 
     Splits each page independently into overlapping token windows.
     """

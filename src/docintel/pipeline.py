@@ -1,4 +1,4 @@
-"""End-to-end naive RAG pipeline — Week 1 milestone.
+"""End-to-end RAG pipeline.
 
 Two entry points:
   - `index_document(path)`  : ingest -> chunk -> embed -> store
@@ -46,7 +46,7 @@ def answer(question: str, top_k: int = 5) -> str:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Naive RAG pipeline.")
+    parser = argparse.ArgumentParser(description="Document RAG pipeline.")
     parser.add_argument("--index", metavar="PDF", help="index a document, then exit")
     parser.add_argument("question", nargs="?", help="question to answer")
     parser.add_argument("--top-k", type=int, default=5)

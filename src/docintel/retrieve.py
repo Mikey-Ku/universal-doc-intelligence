@@ -1,7 +1,7 @@
 """Stage 5 — retrieve: question -> top-k relevant chunks.
 
-Foundation stage for v0 (dense-only). Hybrid search (BM25) + Cohere reranking
-arrive in weeks 3-4 and will slot in behind this same interface.
+Current retrieval is dense-only: embed the question, then query Chroma for the nearest
+stored chunk vectors. Hybrid retrieval and reranking can be added behind this interface.
 """
 
 from __future__ import annotations

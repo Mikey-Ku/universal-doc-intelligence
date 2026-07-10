@@ -1,62 +1,87 @@
 # Universal Document Intelligence Platform
 
-A configurable **RAG + reasoning** system, proven across three industries (finance,
-legal, healthcare), built around a **rigorous evaluation framework** — not a demo.
+A configurable **RAG + reasoning** system for asking grounded questions over long
+documents. It ingests PDFs, chunks source text, embeds chunks, stores them in a local
+vector database, retrieves relevant passages, and generates cited answers from the
+retrieved context.
 
-The differentiator vs. typical portfolio RAG projects: **honest measurement against
-vanilla-LLM baselines**, plus a domain-pluggability story. Quality is *measured*, not asserted.
+The project is designed around measurable quality: retrieval behavior, answer grounding,
+latency, and cost should be evaluated before claims are made.
 
-> Flagship project of Michael Ku's Summer 2026 AI portfolio. 12 weeks, ~150 hours.
-> Working notes & decisions live in Notion; this repo is the artifact.
+New here? Read [`LEARN.md`](./LEARN.md) for a compact architecture guide. There is also a
+click-through [CodeTour](./.tours/onboarding.tour) for the pipeline.
 
 ## Status
 
-**Week 1 of 12** — building the end-to-end *naive* pipeline on Apple's 10-K.
-See [`ROADMAP.md`](./ROADMAP.md) for the full plan and `../../STATE.md` for the live session log.
+Working CLI product:
 
-## Stack (locked)
+- PDF ingestion with page metadata
+- token-aware chunking with overlap
+- OpenAI embeddings
+- Chroma persistent vector storage
+- dense vector retrieval
+- Claude answer generation with inline page citations
+- unit tests and lint checks
+
+See [`ROADMAP.md`](./ROADMAP.md) for the capability plan and evaluation targets.
+
+## Stack
 
 | Layer | Choice |
 |---|---|
 | Language / packaging | Python 3.11+ · `uv` |
-| Generation | Claude Sonnet 4.6 (Anthropic API) |
+| Generation | Anthropic Claude via API |
 | Embeddings | OpenAI `text-embedding-3-large` |
-| Vector store | Chroma (dev) → Qdrant (prod) |
-| Sparse retrieval | `rank_bm25` (added week 3) |
-| Reranking | Cohere Rerank (added week 3) |
-| Backend / UI | FastAPI · Streamlit |
-| Observability | LangSmith · `structlog` |
-| Deploy | Docker · Railway / Fly.io |
+| Vector store | Chroma |
+| Configuration | `pydantic-settings` + `.env` |
+| Logging | `structlog` |
+| Testing / linting | `pytest` · `ruff` |
 
 ## Quickstart
 
 ```bash
 # 1. install deps (uv)
-uv sync
+uv sync --extra dev
 
 # 2. set keys
 cp .env.example .env   # then fill in ANTHROPIC_API_KEY and OPENAI_API_KEY
 
-# 3. drop the Apple 10-K PDF into data/raw/ (see data/raw/README.md)
+# 3. add a source PDF
+# save it under data/raw/, for example data/raw/apple-10k.pdf
 
-# 4. run the naive pipeline end-to-end
+# 4. build the local vector index
+uv run python -m docintel.pipeline --index data/raw/apple-10k.pdf
+
+# 5. ask a question
 uv run python -m docintel.pipeline "What were Apple's total net sales in fiscal 2023?"
+```
+
+## Quality Checks
+
+Current local verification: **7 passing tests**, Ruff clean, and source/test compilation
+clean.
+
+```bash
+uv run pytest
+uv run ruff check .
+uv run python -m compileall src tests
 ```
 
 ## Layout
 
 ```
 src/docintel/     pipeline modules: ingest → chunk → embed → store → retrieve → generate
-evals/            eval sets + harness (Michael writes the questions)
-docs/learning_log/  concept write-ups exported from Notion at each phase milestone
+docs/technical_notes/  technical notes and decision records
 data/raw/         source documents (gitignored)
 tests/            unit tests
 ```
 
-## Hard rules (do not break)
+## Evaluation Targets
 
-1. Michael writes **every eval question**.
-2. Michael writes the **first draft of every project-decision concept** (e.g. chunking strategy).
-3. Michael writes the **blog-post first draft**.
-4. **No agents, no fine-tuning, no graph-RAG in v1.**
-5. If behind by week 6, **cut a domain — never cut eval rigor.**
+The next major product capability is a reproducible evaluation harness:
+
+- fixed question set with expected answers and source pages
+- retrieval accuracy / recall at `k`
+- grounded-answer checks against retrieved context
+- vanilla-LLM baseline for comparison
+- latency and API cost tracking per query

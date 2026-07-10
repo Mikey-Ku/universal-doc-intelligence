@@ -1,8 +1,8 @@
 """Stage 1 — ingest: PDF -> clean text with page metadata.
 
-Foundation stage (Claude-authored). Turns a source document into a list of
-page records we can chunk. Kept deliberately simple for the naive v0 pipeline;
-section-aware parsing comes in later weeks.
+Turns a source document into page records that can be chunked and cited. The
+implementation intentionally keeps parsing simple: one record per page with
+extractable text.
 """
 
 from __future__ import annotations

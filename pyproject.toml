@@ -1,7 +1,7 @@
 [project]
 name = "docintel"
 version = "0.1.0"
-description = "Universal Document Intelligence Platform — configurable RAG + reasoning with rigorous evals."
+description = "Universal Document Intelligence Platform — configurable RAG for grounded, cited document answers."
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [

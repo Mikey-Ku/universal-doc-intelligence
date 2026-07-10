@@ -1,8 +1,7 @@
 """Stage 6 — generate: question + retrieved chunks -> grounded answer with citations.
 
-Foundation stage. The prompt enforces grounding (answer only from context) and
-citations (cite the page numbers used) — the backbone of the faithfulness story
-the eval framework will later measure.
+The prompt enforces grounding (answer only from context) and citations (cite the page
+numbers used), which makes answer quality measurable in an evaluation harness.
 """
 
 from __future__ import annotations
