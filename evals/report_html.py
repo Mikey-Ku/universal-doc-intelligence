@@ -371,7 +371,8 @@ def build(payload: dict) -> str:
     {card("Recall@k", f"{s.get('recall_at_k','—')}")}
     {card("MRR", f"{s.get('mrr','—')}")}
     {card("nDCG@k", f"{s.get('ndcg_at_k','—')}")}
-    {card("Citation accuracy", f"{s.get('citation_accuracy_pct','—')}%", "cited page ∈ gold")}
+    {card("Citations supported", f"{s.get('citation_supported_pct','—')}%", "cited page was retrieved (no fabrication)", accent="good")}
+    {card("Citation vs gold", f"{s.get('citation_accuracy_pct','—')}%", "lower bound — facts repeat across pages")}
     {card("Hallucination (unanswerable)", f"{s.get('hallucination_rate_unanswerable_pct','—')}%", "lower is better")}
     {card("Faithfulness", f"{s.get('faithfulness_avg','—')}", "answer ⊆ context")}
   </div>

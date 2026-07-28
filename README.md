@@ -34,13 +34,17 @@ for the measured results.
 
 ### Measured headline (see the report for full detail)
 
-Retrieval ablation on a 4-document corpus — Apple 10-K, the RAG paper, the Bitcoin
-whitepaper, and a **live SEC EDGAR filing** (GitLab's FY2026 10-K, fetched by the
-collector and ingested as HTML): **hybrid retrieval lifts answer accuracy 81.5% →
-94.4%** (dense→hybrid on the shared benchmark), corpus-wide **95.7%** answer accuracy
-vs a 42.9% no-retrieval baseline (**+52.8 pts**), 0.97 faithfulness, 0% hallucination,
-at ~$0.0004/query. *(Verified seed question sets; not a published benchmark — see the
-report's limitations.)*
+Four-document corpus — Apple 10-K, the RAG paper, the Bitcoin whitepaper, and a
+**live SEC EDGAR filing** (GitLab's FY2026 10-K, fetched by the collector and
+ingested as HTML). Under hybrid retrieval: **94.3% answer accuracy** vs a 40.0%
+no-retrieval baseline (**+54.3 pts**), 0.97 faithfulness, **0% hallucination** on
+unanswerable probes, **100% of citations point to a page the model was actually
+shown**, at ~$0.0004/query.
+
+Reported honestly: at N=35 the +7.1pt gain of hybrid over dense is **not
+statistically significant** (p≈0.19), so the question set has to grow before that
+gap can be claimed. Seed question sets, not a published benchmark — see the
+report's limitations.
 
 ## Stack
 

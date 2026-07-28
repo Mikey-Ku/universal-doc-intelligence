@@ -122,11 +122,39 @@ unevenness is the real insight:
 **Retrieval's value concentrates on private, specific, or recent data** — exactly
 the enterprise use case — and is smaller for well-known public text.
 
-**A real caveat surfaced by the live filing:** citation accuracy on the GitLab doc
-is much lower (~29%) than on the PDFs (~75%). Its HTML has no printed pages, so
-citations point to *synthetic* text blocks that rarely line up with the gold
-block — a genuine limitation of unpaginated sources, not a retrieval failure
-(answer accuracy stays high at 93.8%). Section-level anchors would be the fix.
+### Correction: the low HTML "citation accuracy" was a broken metric
+
+An earlier version of this report claimed citation accuracy on the GitLab filing
+was poor (~29% vs ~75% on PDFs) and blamed unpaginated HTML. **That conclusion was
+wrong, and the way it was found is worth recording.**
+
+Investigating the six "misses" showed the gold page had usually *been retrieved*
+and the answer was correct — the model had simply cited a different retrieved
+page. Checking each cited page against the source document found that **all six
+genuinely contain the fact**. Example: total revenue ($955,224K) appears in both
+the Business overview (block 10) and MD&A (blocks 93–94); the gold list named
+only the MD&A blocks, so a correct citation scored as a miss.
+
+The metric was measuring **gold-set coverage, not citation fidelity**. In a
+148-block filing, facts repeat across sections, so a hand-listed gold page is a
+poor oracle.
+
+The fix was to correct the *measurement*, not to widen the gold lists — quietly
+broadening gold data until a number improves is how metrics stop meaning
+anything. Two citation metrics are now reported separately:
+
+- **`citation_accuracy_pct`** (gold-based): kept, but documented as a strict
+  **lower bound** — a citation can be correct yet not match the curated list.
+- **`citation_supported_pct`** (new): is every cited page one the model was
+  actually shown? This catches *fabricated* page numbers, needs no gold curation,
+  and is the safety-relevant property.
+
+**Section anchors** were also added while investigating this (`Item 1A. RISK
+FACTORS` etc., detected from the text stream since filings use styled spans, not
+heading tags). They make provenance human-meaningful in the API and UI and give
+the generator section context — but, measured honestly, they did **not** move
+answer accuracy or the citation metric. They are justified as provenance, not as
+a fix to a metric that turned out not to be broken in the first place.
 
 ## 5. Grounding held
 
@@ -188,11 +216,17 @@ Measuring is only half of it; the numbers also have to be *trustworthy*.
 - **Judge = generator family** (`gpt-4o-mini`). `judge_ensemble` supports a
   cross-model panel and `judge_validation.py` measures Cohen's κ against human
   labels — but the human labels still need to be written (template is generated).
-- **Gold-page coverage**: some correct answers cite a valid page not in the gold
-  set (the fact appears in several places), which slightly *understates* citation
-  accuracy — a reason to broaden gold pages, not a system error.
-- **Chunking is fixed** at 512/64 page-split windows; a chunk-size sweep is the
-  next ablation (that decision is Michael's).
+- **Gold-page coverage**: `citation_accuracy_pct` is a strict lower bound — facts
+  repeat across pages, so correct citations can miss a curated gold list (see the
+  correction in §4). `citation_supported_pct` is the curation-free companion.
+  Broadening the gold lists is an owner decision, deliberately not done here to
+  avoid moving a metric by editing its answer key.
+- **Section anchors are heuristic**: derived from "Item N." markers in the text,
+  with a density filter for the table of contents. They work well on 10-K filings
+  and on ordinary HTML with real heading tags; other document families would need
+  their own patterns.
+- **Chunking is fixed** at 512/64 page-split windows; the chunk sweep provides the
+  evidence but the choice is Michael's.
 
 ## 8. Reproduce
 

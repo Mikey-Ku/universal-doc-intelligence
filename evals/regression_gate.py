@@ -26,6 +26,9 @@ CHECKS = [
     ("rag_accuracy_pct", "min", "min_rag_accuracy_pct"),
     ("retrieval_hit_rate_pct", "min", "min_retrieval_hit_rate_pct"),
     ("faithfulness_avg", "min", "min_faithfulness_avg"),
+    # Fabricated citations are a hard failure: every cited page must be one the
+    # model was actually shown.
+    ("citation_supported_pct", "min", "min_citation_supported_pct"),
     ("hallucination_rate_unanswerable_pct", "max", "max_hallucination_rate_unanswerable_pct"),
     ("p95_latency_s", "max", "max_p95_latency_s"),
     ("avg_cost_per_query_usd", "max", "max_avg_cost_per_query_usd"),

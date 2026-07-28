@@ -3,6 +3,7 @@
   "min_rag_accuracy_pct": 88.0,
   "min_retrieval_hit_rate_pct": 80.0,
   "min_faithfulness_avg": 0.90,
+  "min_citation_supported_pct": 95.0,
   "max_hallucination_rate_unanswerable_pct": 10.0,
   "max_p95_latency_s": 6.0,
   "max_avg_cost_per_query_usd": 0.001

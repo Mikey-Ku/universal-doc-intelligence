@@ -1,6 +1,6 @@
 {
   "config": {
-    "label": "gate-hybrid",
+    "label": "hybrid",
     "strategy": "hybrid",
     "rerank": false,
     "top_k": 5,
@@ -11,7 +11,7 @@
     "judge_model": "gpt-4o-mini"
   },
   "provenance": {
-    "git_sha": "29278e0-dirty",
+    "git_sha": "9e7f5b6-dirty",
     "dataset_sha": "6301e3f2dcee",
     "corpus_sha": "74d172c6f2e7"
   },
@@ -31,15 +31,16 @@
       74.2,
       96.8
     ],
-    "baseline_accuracy_pct": 41.4,
+    "baseline_accuracy_pct": 40.0,
     "citation_accuracy_pct": 61.3,
+    "citation_supported_pct": 100.0,
     "hallucination_rate_unanswerable_pct": 0.0,
-    "avg_latency_s": 1.352,
-    "p95_latency_s": 3.001,
-    "avg_cost_per_query_usd": 0.000367,
-    "total_cost_usd": 0.012852,
+    "avg_latency_s": 1.44,
+    "p95_latency_s": 2.091,
+    "avg_cost_per_query_usd": 0.000369,
+    "total_cost_usd": 0.012919,
     "n_answerable": 31,
-    "rag_lift_pts": 52.9,
+    "rag_lift_pts": 54.3,
     "faithfulness_avg": 0.971
   },
   "documents": [
@@ -68,14 +69,15 @@
         ],
         "baseline_accuracy_pct": 18.2,
         "citation_accuracy_pct": 90.0,
+        "citation_supported_pct": 100.0,
         "hallucination_rate_unanswerable_pct": 0.0,
-        "avg_latency_s": 1.332,
-        "p95_latency_s": 1.541,
+        "avg_latency_s": 1.436,
+        "p95_latency_s": 1.696,
         "avg_cost_per_query_usd": 0.000367,
         "total_cost_usd": 0.004035,
         "n_answerable": 10,
         "rag_lift_pts": 81.8,
-        "faithfulness_avg": 0.955
+        "faithfulness_avg": 0.909
       },
       "results": [
         {
@@ -109,17 +111,18 @@
             23
           ],
           "citation_correct": false,
+          "citation_supported": true,
           "rag_answer": "Apple's total net sales in fiscal 2023 were $383.3 billion [p.23].",
           "rag_verdict": "correct",
-          "rag_reason": "The candidate states the same key figure as the reference answer with minor rounding differences.",
+          "rag_reason": "The candidate states the same key figure as the reference answer, with minor rounding differences.",
           "rag_score": 1.0,
-          "baseline_answer": "As of my last knowledge update in October 2023, Apple reported total net sales of approximately $394.3 billion for fiscal year 2023. Please verify this information with the latest financial reports or news sources, as figures may have been updated or revised since then.",
+          "baseline_answer": "As of my last knowledge update in October 2023, Apple's total net sales for fiscal year 2023 were reported to be approximately $394.3 billion. For the most accurate and up-to-date information, I recommend checking Apple's official financial reports or their investor relations website.",
           "baseline_verdict": "incorrect",
           "baseline_score": 0.0,
-          "latency_s": 1.541,
+          "latency_s": 1.696,
           "rag_cost_usd": 0.00038059,
-          "faithfulness": 0.5,
-          "faithfulness_reason": "The answer states that Apple's total net sales in fiscal 2023 were $383.3 billion, which is correct, but the context specifies the total net sales as $383,285 million, which is equivalent to $383.3 billion."
+          "faithfulness": 0.0,
+          "faithfulness_reason": "The answer states that Apple's total net sales in fiscal 2023 were $383.3 billion, but the context provides the figure as $383.285 billion, which is not the same."
         },
         {
           "id": "aapl02",
@@ -151,6 +154,7 @@
             32
           ],
           "citation_correct": true,
+          "citation_supported": true,
           "rag_answer": "Apple's net income in fiscal 2023 was $96,995 million [p.32].",
           "rag_verdict": "correct",
           "rag_reason": "The candidate states the same key figure as the reference answer.",
@@ -158,7 +162,7 @@
           "baseline_answer": "As of my last knowledge update in October 2023, Apple's net income for fiscal year 2023 was reported to be approximately $99.8 billion. However, for the most accurate and up-to-date financial information, I recommend checking Apple's official financial statements or recent news releases.",
           "baseline_verdict": "incorrect",
           "baseline_score": 0.0,
-          "latency_s": 1.199,
+          "latency_s": 1.284,
           "rag_cost_usd": 0.00039111,
           "faithfulness": 1.0,
           "faithfulness_reason": "The answer accurately reflects the net income figure for Apple in fiscal 2023 as stated in the context."
@@ -193,6 +197,7 @@
             38
           ],
           "citation_correct": true,
+          "citation_supported": true,
           "rag_answer": "The iPhone generated $200,583 million in revenue during fiscal 2023 [p.38].",
           "rag_verdict": "correct",
           "rag_reason": "The candidate states the same key figure as the reference answer.",
@@ -200,7 +205,7 @@
           "baseline_answer": "As of my last knowledge update in October 2023, Apple reported that the iPhone generated approximately $205 billion in revenue for fiscal year 2023. This figure reflects the strong demand for the iPhone and its continued importance to Apple's overall business. For the most accurate and up-to-date information, please refer to Apple's official financial reports or press releases.",
           "baseline_verdict": "incorrect",
           "baseline_score": 0.0,
-          "latency_s": 0.993,
+          "latency_s": 1.206,
           "rag_cost_usd": 0.00038359,
           "faithfulness": 1.0,
           "faithfulness_reason": "The answer accurately reflects the revenue generated by the iPhone during fiscal 2023 as stated in the context."
@@ -236,17 +241,18 @@
             38
           ],
           "citation_correct": true,
+          "citation_supported": true,
           "rag_answer": "Services net sales in fiscal 2023 were $85,200 million [p.38].",
           "rag_verdict": "correct",
-          "rag_reason": "The candidate states the same key figure as the reference answer.",
+          "rag_reason": "The candidate states the same key figure of $85,200 million as the reference answer.",
           "rag_score": 1.0,
           "baseline_answer": "I'm sorry, but I don't have access to real-time data or specific financial reports for companies. To find the Services net sales for fiscal 2023, I recommend checking the latest financial statements or earnings reports from the company in question, or looking at financial news websites that cover corporate earnings. If you have a specific company in mind, I can help guide you on where to find that information.",
           "baseline_verdict": "incorrect",
           "baseline_score": 0.0,
-          "latency_s": 1.137,
+          "latency_s": 1.257,
           "rag_cost_usd": 0.00041573,
           "faithfulness": 1.0,
-          "faithfulness_reason": "The answer accurately reflects the figure for Services net sales in fiscal 2023 as provided in the context."
+          "faithfulness_reason": "The answer accurately reflects the figure for Services net sales in fiscal 2023 as stated in the context."
         },
         {
           "id": "aapl05",
@@ -277,17 +283,18 @@
             31
           ],
           "citation_correct": true,
+          "citation_supported": true,
           "rag_answer": "Apple's gross margin in fiscal 2023 was $169,148 million [p.31].",
           "rag_verdict": "correct",
           "rag_reason": "The candidate states the same key figure as the reference answer.",
           "rag_score": 1.0,
-          "baseline_answer": "As of my last knowledge update in October 2023, I do not have the specific figures for Apple's gross margin in fiscal 2023. For the most accurate and up-to-date financial information, including gross margin, I recommend checking Apple's official financial statements or their investor relations website. You can also look at recent earnings reports or financial news sources for the latest data.",
+          "baseline_answer": "As of my last knowledge update in October 2023, I do not have the specific gross margin figure for Apple in fiscal 2023. For the most accurate and up-to-date financial information, including gross margin, I recommend checking Apple's official financial statements or their investor relations website, as they provide detailed quarterly and annual reports.",
           "baseline_verdict": "incorrect",
           "baseline_score": 0.0,
-          "latency_s": 1.033,
+          "latency_s": 1.446,
           "rag_cost_usd": 0.00037326,
           "faithfulness": 1.0,
-          "faithfulness_reason": "The answer accurately states Apple's gross margin for fiscal 2023 as $169,148 million, which is directly supported by the provided context."
+          "faithfulness_reason": "The answer accurately states the gross margin for Apple in fiscal 2023 as $169,148 million, which is directly supported by the provided context."
         },
         {
           "id": "aapl06",
@@ -319,6 +326,7 @@
             26
           ],
           "citation_correct": true,
+          "citation_supported": true,
           "rag_answer": "Apple spent $29,915 million on research and development in fiscal 2023 [p.26].",
           "rag_verdict": "correct",
           "rag_reason": "The candidate states the same key fact as the reference answer regarding the amount spent on research and development.",
@@ -326,10 +334,10 @@
           "baseline_answer": "In fiscal 2023, Apple spent approximately $27.7 billion on research and development (R&D). This figure reflects Apple's ongoing commitment to innovation and development of new technologies and products.",
           "baseline_verdict": "incorrect",
           "baseline_score": 0.0,
-          "latency_s": 0.969,
+          "latency_s": 1.006,
           "rag_cost_usd": 0.00028455,
           "faithfulness": 1.0,
-          "faithfulness_reason": "The answer accurately reflects the amount spent on research and development in fiscal 2023 as stated in the context."
+          "faithfulness_reason": "The answer accurately reflects the amount Apple spent on research and development in fiscal 2023 as stated in the context."
         },
         {
           "id": "aapl07",
@@ -362,14 +370,15 @@
             38
           ],
           "citation_correct": true,
+          "citation_supported": true,
           "rag_answer": "Apple's total net sales in fiscal 2022 were $394.3 billion [p.38].",
           "rag_verdict": "correct",
           "rag_reason": "The candidate states the same key figure as the reference answer with minor wording differences.",
           "rag_score": 1.0,
-          "baseline_answer": "In fiscal year 2022, Apple reported total net sales of approximately $394.3 billion. This figure reflects the company's performance across its various product lines and services during that fiscal year.",
+          "baseline_answer": "In fiscal year 2022, Apple reported total net sales of approximately $394.3 billion.",
           "baseline_verdict": "correct",
           "baseline_score": 1.0,
-          "latency_s": 1.046,
+          "latency_s": 3.484,
           "rag_cost_usd": 0.00038059,
           "faithfulness": 1.0,
           "faithfulness_reason": "The answer correctly states Apple's total net sales in fiscal 2022 as $394.3 billion, which is supported by the context provided."
@@ -404,14 +413,15 @@
             25
           ],
           "citation_correct": true,
+          "citation_supported": true,
           "rag_answer": "Mac net sales in fiscal 2023 were $29,357 million [p.25].",
           "rag_verdict": "correct",
-          "rag_reason": "The candidate states the same key figure of $29,357 million as the reference answer.",
+          "rag_reason": "The candidate states the same key figure for Mac net sales as the reference answer.",
           "rag_score": 1.0,
           "baseline_answer": "As of my last knowledge update in October 2023, Apple reported that Mac net sales for fiscal year 2023 were approximately $27.8 billion. However, for the most accurate and up-to-date figures, I recommend checking Apple's official financial reports or their investor relations website.",
           "baseline_verdict": "incorrect",
           "baseline_score": 0.0,
-          "latency_s": 1.119,
+          "latency_s": 1.1,
           "rag_cost_usd": 0.00036038000000000004,
           "faithfulness": 1.0,
           "faithfulness_reason": "The answer accurately states the Mac net sales figure for fiscal 2023 as provided in the context."
@@ -445,6 +455,7 @@
             7
           ],
           "citation_correct": true,
+          "citation_supported": true,
           "rag_answer": "As of September 30, 2023, Apple had approximately 161,000 full-time equivalent employees [p.7].",
           "rag_verdict": "correct",
           "rag_reason": "The candidate states the same key fact as the reference answer.",
@@ -452,7 +463,7 @@
           "baseline_answer": "As of September 30, 2023, Apple had approximately 164,000 full-time equivalent employees.",
           "baseline_verdict": "incorrect",
           "baseline_score": 0.0,
-          "latency_s": 1.275,
+          "latency_s": 1.023,
           "rag_cost_usd": 0.00039812999999999996,
           "faithfulness": 1.0,
           "faithfulness_reason": "The answer accurately reflects the information provided in the context regarding the number of full-time equivalent employees as of September 30, 2023."
@@ -486,6 +497,7 @@
             31
           ],
           "citation_correct": true,
+          "citation_supported": true,
           "rag_answer": "The total cost of sales in fiscal 2023 was $214,137 million [p.31].",
           "rag_verdict": "correct",
           "rag_reason": "The candidate states the same key figure as the reference answer.",
@@ -493,10 +505,10 @@
           "baseline_answer": "I'm sorry, but I don't have access to real-time data or specific financial reports for companies. To find the total cost of sales for a specific company in fiscal 2023, you would need to check the company's financial statements, which are typically available in their annual report or on their investor relations website. If you have a specific company in mind, I can help guide you on where to look!",
           "baseline_verdict": "incorrect",
           "baseline_score": 0.0,
-          "latency_s": 0.981,
+          "latency_s": 1.074,
           "rag_cost_usd": 0.00036349,
           "faithfulness": 1.0,
-          "faithfulness_reason": "The answer accurately states the total cost of sales for fiscal 2023 as $214,137 million, which is directly supported by the provided context."
+          "faithfulness_reason": "The answer accurately states the total cost of sales for fiscal 2023 as $214,137 million, which is directly supported by the context provided."
         },
         {
           "id": "aapl11",
@@ -517,17 +529,18 @@
           "retrieval_metrics": null,
           "cited_pages": [],
           "citation_correct": null,
+          "citation_supported": null,
           "rag_answer": "The context passages do not provide any information regarding Apple's revenue from the Nintendo Switch product line in fiscal 2023.",
           "rag_verdict": "correct",
-          "rag_reason": "The candidate accurately states that the document does not provide information on Apple's revenue from the Nintendo Switch product line.",
+          "rag_reason": "The candidate accurately states that the context does not provide information about Apple's revenue from the Nintendo Switch product line.",
           "rag_score": 1.0,
-          "baseline_answer": "Apple does not generate revenue from the Nintendo Switch product line, as the Nintendo Switch is a gaming console developed and sold by Nintendo, a separate company. Therefore, there would be no revenue from the Nintendo Switch reported by Apple in fiscal 2023 or any other fiscal year. If you have questions about either company's financials or products, feel free to ask!",
+          "baseline_answer": "Apple does not generate revenue from the Nintendo Switch product line, as the Nintendo Switch is a gaming console developed and sold by Nintendo, a separate company. Apple's revenue comes from its own products and services, such as the iPhone, iPad, Mac, Apple Watch, and various software and services. If you have questions about Apple's financials or Nintendo's performance, feel free to ask!",
           "baseline_verdict": "correct",
           "baseline_score": 1.0,
-          "latency_s": 3.36,
+          "latency_s": 1.221,
           "rag_cost_usd": 0.00030341,
           "faithfulness": 1.0,
-          "faithfulness_reason": "The answer correctly states that the context does not provide any information regarding Apple's revenue from the Nintendo Switch product line in fiscal 2023."
+          "faithfulness_reason": "The answer correctly states that the context does not provide information about Apple's revenue from the Nintendo Switch product line in fiscal 2023."
         }
       ]
     },
@@ -554,15 +567,16 @@
           57.1,
           100.0
         ],
-        "baseline_accuracy_pct": 50.0,
+        "baseline_accuracy_pct": 43.8,
         "citation_accuracy_pct": 57.1,
+        "citation_supported_pct": 100.0,
         "hallucination_rate_unanswerable_pct": 0.0,
-        "avg_latency_s": 1.263,
-        "p95_latency_s": 1.582,
+        "avg_latency_s": 1.276,
+        "p95_latency_s": 1.335,
         "avg_cost_per_query_usd": 0.000388,
         "total_cost_usd": 0.003107,
         "n_answerable": 7,
-        "rag_lift_pts": 37.5,
+        "rag_lift_pts": 43.7,
         "faithfulness_avg": 1.0
       },
       "results": [
@@ -595,14 +609,15 @@
             3
           ],
           "citation_correct": true,
+          "citation_supported": true,
           "rag_answer": "The two RAG model formulations introduced in the paper are RAG-Sequence and RAG-Token. RAG-Sequence uses the same retrieved document to generate the complete sequence, while RAG-Token can draw a different latent document for each target token, allowing the generator to choose content from several documents when producing an answer [p.3].",
           "rag_verdict": "correct",
-          "rag_reason": "The candidate accurately states the two RAG model formulations and provides additional correct details about their functionalities.",
+          "rag_reason": "The candidate accurately states the two RAG model formulations and provides a correct description of their functionalities.",
           "rag_score": 1.0,
           "baseline_answer": "The two RAG (Retrieval-Augmented Generation) model formulations introduced in the paper are:\n\n1. **RAG-Sequence**: In this formulation, the model retrieves a set of documents and then generates a response based on the retrieved documents in a sequential manner. The generation process considers the retrieved documents as context for producing the final output.\n\n2. **RAG-Token**: This formulation also retrieves documents, but it generates the output token by token, conditioning each token on the retrieved documents. This allows for a more fine-grained integration of the retrieved information into the generation process.\n\nBoth formulations leverage the combination of retrieval and generation to improve the quality of responses in tasks such as question answering and dialogue generation.",
           "baseline_verdict": "correct",
           "baseline_score": 1.0,
-          "latency_s": 1.671,
+          "latency_s": 1.335,
           "rag_cost_usd": 0.00039829,
           "faithfulness": 1.0,
           "faithfulness_reason": "The answer accurately describes the two RAG model formulations, RAG-Sequence and RAG-Token, as presented in the context."
@@ -636,14 +651,15 @@
             2
           ],
           "citation_correct": true,
+          "citation_supported": true,
           "rag_answer": "The RAG model uses the Dense Passage Retriever (DPR) as its retrieval component [p.2].",
           "rag_verdict": "correct",
           "rag_reason": "The candidate accurately states that the RAG model uses the Dense Passage Retriever (DPR) as its retrieval component.",
           "rag_score": 1.0,
-          "baseline_answer": "The RAG (Retrieval-Augmented Generation) model typically uses a retriever component based on dense retrieval methods, such as those implemented with embeddings from models like BERT or other transformer-based architectures. Specifically, RAG often employs a combination of a dense retriever (like DPR - Dense Passage Retrieval) to fetch relevant documents from a large corpus and a generator (like BART or T5) to produce coherent responses based on the retrieved documents. The retriever is responsible for identifying and retrieving the most relevant passages that can inform the generation process.",
-          "baseline_verdict": "correct",
-          "baseline_score": 1.0,
-          "latency_s": 1.237,
+          "baseline_answer": "The RAG (Retrieval-Augmented Generation) model uses a retriever component that is typically based on dense retrieval methods, such as those implemented with embeddings generated by models like BERT or other transformer-based architectures. Specifically, RAG often employs a retriever that utilizes a pre-trained dense vector representation of documents and queries to efficiently retrieve relevant documents from a large corpus. \n\nIn practice, RAG can use a combination of a dense retriever (like DPR - Dense Passage Retrieval) and a traditional sparse retriever (like BM25) to enhance the retrieval process. The retrieved documents are then used to augment the generation process of the model, allowing it to produce more informed and contextually relevant responses.",
+          "baseline_verdict": "partial",
+          "baseline_score": 0.5,
+          "latency_s": 1.136,
           "rag_cost_usd": 0.00040702999999999996,
           "faithfulness": 1.0,
           "faithfulness_reason": "The answer accurately states that the RAG model uses the Dense Passage Retriever (DPR) as its retrieval component, which is explicitly mentioned in the context."
@@ -677,14 +693,15 @@
             3
           ],
           "citation_correct": false,
+          "citation_supported": true,
           "rag_answer": "The seq2seq model used as the generator is BART [32] [p.3].",
           "rag_verdict": "correct",
           "rag_reason": "The candidate correctly identifies BART as the seq2seq model used as the generator.",
           "rag_score": 1.0,
-          "baseline_answer": "In the context of sequence-to-sequence (seq2seq) models, the generator typically refers to the model that produces the output sequence based on the input sequence. Common architectures used as generators in seq2seq models include:\n\n1. **LSTM (Long Short-Term Memory)**: A type of recurrent neural network (RNN) that is well-suited for sequence prediction problems due to its ability to learn long-term dependencies.\n\n2. **GRU (Gated Recurrent Unit)**: Another variant of RNN that is similar to LSTM but with a simpler architecture, often yielding comparable performance.\n\n3. **Transformer**: A more recent architecture that has largely replaced RNNs in many applications due to its efficiency and effectiveness. The Transformer model uses self-attention mechanisms to process sequences in parallel, making it particularly powerful for tasks like translation and text generation.\n\n4. **Variational Autoencoders (VAEs)**: In some contexts, VAEs can also be used as generators in seq2seq frameworks, especially in generative tasks.\n\nThe choice of generator depends on the specific application and the nature of the data being processed. In modern NLP tasks, the Transformer architecture is the most commonly used generator due to its state-of-the-art performance.",
+          "baseline_answer": "In the context of sequence-to-sequence (seq2seq) models, the generator typically refers to the model that produces the output sequence based on the input sequence. Common architectures used as generators in seq2seq models include:\n\n1. **LSTM (Long Short-Term Memory)**: A type of recurrent neural network (RNN) that is well-suited for sequence prediction problems.\n\n2. **GRU (Gated Recurrent Unit)**: Another variant of RNN that is similar to LSTM but with a simpler architecture.\n\n3. **Transformer**: A more recent architecture that has largely replaced RNNs in many applications due to its ability to handle long-range dependencies and parallelize training. The Transformer model uses self-attention mechanisms and is the basis for many state-of-the-art models in natural language processing, such as BERT and GPT.\n\n4. **Variational Autoencoders (VAEs)**: In some contexts, VAEs can be used as generators in seq2seq frameworks, particularly for tasks involving generative modeling.\n\nThe choice of generator depends on the specific application and requirements of the task at hand. If you have a specific context or application in mind, I can provide more tailored information.",
           "baseline_verdict": "incorrect",
           "baseline_score": 0.0,
-          "latency_s": 1.088,
+          "latency_s": 0.906,
           "rag_cost_usd": 0.00040583,
           "faithfulness": 1.0,
           "faithfulness_reason": "The answer correctly identifies BART as the seq2seq model used as the generator, which is explicitly mentioned in the context."
@@ -719,17 +736,18 @@
             4
           ],
           "citation_correct": true,
+          "citation_supported": true,
           "rag_answer": "RAG retrieves from a single Wikipedia dump as its non-parametric knowledge source, specifically using the December 2018 dump [p.4].",
           "rag_verdict": "partial",
-          "rag_reason": "The candidate mentions a Wikipedia dump but specifies a particular version and does not mention the dense vector index.",
+          "rag_reason": "The candidate mentions a Wikipedia dump but specifies a particular version, which is not stated in the reference answer.",
           "rag_score": 0.5,
-          "baseline_answer": "RAG, or Retrieval-Augmented Generation, typically retrieves information from non-parametric knowledge sources such as external databases, document collections, or knowledge bases. These sources can include:\n\n1. **Text Documents**: Large corpora of text, such as Wikipedia, news articles, or research papers.\n2. **Knowledge Bases**: Structured data sources like Wikidata or other ontologies that provide factual information.\n3. **Search Engines**: Real-time retrieval from web search results or specific databases that contain relevant information.\n\nThe key characteristic of these non-parametric sources is that they do not rely on the model's internal parameters for knowledge; instead, they provide access to external information that can be retrieved and used to enhance the generation of responses.",
+          "baseline_answer": "RAG, or Retrieval-Augmented Generation, typically retrieves information from non-parametric knowledge sources such as external databases, document collections, or knowledge bases. These sources can include:\n\n1. **Text Documents**: Large corpora of text, such as Wikipedia, news articles, or scientific papers.\n2. **Knowledge Bases**: Structured data sources like Wikidata or other ontologies that provide factual information.\n3. **Search Engines**: Real-time retrieval from web search results or specific databases that contain relevant information.\n\nThe key characteristic of these non-parametric sources is that they do not rely on learned parameters from a model but instead provide direct access to external information that can be used to enhance the generation of responses.",
           "baseline_verdict": "partial",
           "baseline_score": 0.5,
-          "latency_s": 1.064,
+          "latency_s": 1.273,
           "rag_cost_usd": 0.00032541,
           "faithfulness": 1.0,
-          "faithfulness_reason": "The answer accurately reflects the information in the context regarding RAG's use of a single Wikipedia dump as its non-parametric knowledge source."
+          "faithfulness_reason": "The answer accurately states that RAG retrieves from a single Wikipedia dump, specifically the December 2018 dump, which is supported by the context."
         },
         {
           "id": "rag05",
@@ -760,17 +778,18 @@
             4
           ],
           "citation_correct": true,
+          "citation_supported": true,
           "rag_answer": "The Wikipedia knowledge index is made up of a total of 21 million documents, which are 100-word chunks [p.4].",
           "rag_verdict": "correct",
-          "rag_reason": "The candidate states the same key fact regarding the number of documents as the reference answer.",
+          "rag_reason": "The candidate states the same key fact about the number of documents as the reference answer.",
           "rag_score": 1.0,
-          "baseline_answer": "As of my last knowledge update in October 2023, there isn't a specific \"Wikipedia knowledge index\" that is officially defined or quantified in terms of 100-word chunks. Wikipedia is a vast and constantly evolving online encyclopedia with millions of articles, and the content is not typically broken down into standardized chunks like that. \n\nIf you're looking for a specific number of articles or a way to quantify Wikipedia's content, you might consider the total number of articles or the total number of words, but these figures can change frequently as new content is added and existing content is edited. For the most accurate and up-to-date statistics, you would need to refer to Wikipedia's own statistics page or a similar resource.",
+          "baseline_answer": "As of my last knowledge update in October 2023, there isn't a specific \"Wikipedia knowledge index\" that is officially defined or quantified in terms of 100-word chunks. Wikipedia is a vast and constantly evolving online encyclopedia with millions of articles, and the content is not typically broken down into standardized chunks like that. \n\nIf you're looking for the total number of articles or the size of Wikipedia in terms of words or bytes, that information can vary frequently as new articles are added and existing ones are edited. As of late 2023, Wikipedia has over 6 million articles in English alone, but the exact number of words or how that translates into 100-word chunks would require specific calculations based on the current content. \n\nFor the most accurate and up-to-date statistics, you might want to check Wikipedia's own statistics page or relevant databases that track its growth.",
           "baseline_verdict": "incorrect",
           "baseline_score": 0.0,
-          "latency_s": 1.197,
+          "latency_s": 1.225,
           "rag_cost_usd": 0.00041190000000000004,
           "faithfulness": 1.0,
-          "faithfulness_reason": "The answer accurately reflects the information provided in the context about the Wikipedia knowledge index consisting of 21 million documents, each being 100-word chunks."
+          "faithfulness_reason": "The answer accurately reflects the information provided in the context about the total number of documents and their structure."
         },
         {
           "id": "rag06",
@@ -801,14 +820,15 @@
             3
           ],
           "citation_correct": false,
+          "citation_supported": true,
           "rag_answer": "The search method used to find the top-K documents for a query is Maximum Inner Product Search (MIPS) [p.3].",
           "rag_verdict": "correct",
           "rag_reason": "The candidate states the same key fact as the reference answer.",
           "rag_score": 1.0,
-          "baseline_answer": "The search method commonly used to find the top-K documents for a query is called **ranked retrieval**. This method typically involves several steps:\n\n1. **Indexing**: Documents are indexed using an inverted index, which allows for efficient retrieval of documents that contain specific terms.\n\n2. **Query Processing**: When a query is received, it is processed to extract the relevant terms.\n\n3. **Scoring**: Each document that matches the query terms is scored based on a relevance function. Common scoring methods include:\n   - **TF-IDF (Term Frequency-Inverse Document Frequency)**: This method scores documents based on the frequency of query terms in the document and their rarity across the entire document set.\n   - **BM25**: An extension of TF-IDF that incorporates term saturation and document length normalization.\n   - **Vector Space Model**: Documents and queries are represented as vectors in a multi-dimensional space, and similarity is measured using cosine similarity or other distance metrics.\n\n4. **Ranking**: The documents are then ranked based on their scores, and the top-K documents are selected for retrieval.\n\n5. **Retrieval**: Finally, the top-K documents are returned to the user.\n\nIn addition to these traditional methods, modern search engines may also use machine learning techniques, such as learning-to-rank algorithms, to improve the relevance of the results based on user behavior and feedback.",
+          "baseline_answer": "The search method commonly used to find the top-K documents for a query is called **ranked retrieval**. This method typically involves several steps:\n\n1. **Indexing**: Documents are indexed to allow for efficient retrieval. This often involves creating an inverted index that maps terms to the documents that contain them.\n\n2. **Query Processing**: When a query is received, it is processed to extract the relevant terms.\n\n3. **Scoring**: Each document that matches the query is scored based on a relevance metric. Common scoring methods include:\n   - **TF-IDF (Term Frequency-Inverse Document Frequency)**: This method scores documents based on the frequency of query terms in the document and their rarity across the entire document set.\n   - **BM25**: An extension of TF-IDF that incorporates document length normalization and other factors.\n   - **Vector Space Model**: Documents and queries are represented as vectors in a multi-dimensional space, and similarity is calculated using measures like cosine similarity.\n\n4. **Ranking**: The documents are then ranked based on their scores, and the top-K documents are selected for retrieval.\n\n5. **Retrieval**: Finally, the top-K documents are returned to the user.\n\nIn addition to these traditional methods, modern search engines may also use machine learning techniques, such as learning-to-rank algorithms, to improve the relevance of the results based on user behavior and feedback.",
           "baseline_verdict": "incorrect",
           "baseline_score": 0.0,
-          "latency_s": 1.057,
+          "latency_s": 1.035,
           "rag_cost_usd": 0.0004125,
           "faithfulness": 1.0,
           "faithfulness_reason": "The answer accurately reflects the information provided in the context regarding the search method used to find the top-K documents."
@@ -842,14 +862,15 @@
             4
           ],
           "citation_correct": false,
+          "citation_supported": true,
           "rag_answer": "RAG sets a new state of the art on four open-domain question answering datasets: Natural Questions (NQ), TriviaQA (TQA), WebQuestions (WQ), and CuratedTrec (CT) [p.4].",
           "rag_verdict": "partial",
           "rag_reason": "The candidate mentions some correct datasets but includes 'Natural Questions' and 'TriviaQA' instead of 'Open Natural Questions' and incorrectly states there are four datasets.",
           "rag_score": 0.5,
-          "baseline_answer": "As of my last knowledge update in October 2023, RAG (Retrieval-Augmented Generation) has set new state-of-the-art results on several open-domain question answering datasets, particularly:\n\n1. **Natural Questions (NQ)**: RAG has shown improved performance on this dataset, which consists of real user queries and their corresponding answers from Wikipedia.\n\n2. **TriviaQA**: RAG has also achieved state-of-the-art results on TriviaQA, which includes a diverse set of trivia questions and answers.\n\n3. **WebQuestions**: This dataset, which consists of questions that can be answered using information from the web, has also seen improvements with RAG.\n\n4. **SQuAD (Stanford Question Answering Dataset)**: While SQuAD is primarily focused on extractive question answering, RAG has been adapted to perform well on this dataset as well.\n\nThese advancements are attributed to RAG's ability to combine retrieval and generation, allowing it to leverage external knowledge effectively. However, for the most current results and any new datasets where RAG may have set records, I recommend checking the latest research papers or benchmarks in the field of open-domain question answering.",
+          "baseline_answer": "As of my last knowledge update in October 2023, RAG (Retrieval-Augmented Generation) has set new state-of-the-art results on several open-domain question answering datasets, particularly:\n\n1. **Natural Questions (NQ)**: RAG has shown improved performance on this dataset, which consists of real user queries and their corresponding answers from Wikipedia.\n\n2. **TriviaQA**: RAG has also achieved state-of-the-art results on TriviaQA, which includes a diverse set of trivia questions and answers sourced from various domains.\n\n3. **WebQuestions**: This dataset, which consists of questions that can be answered using information from the web, has also seen improvements with RAG.\n\n4. **SQuAD (Stanford Question Answering Dataset)**: While SQuAD is primarily focused on extractive question answering, RAG has been adapted to perform well on this dataset as well.\n\nThese datasets are commonly used benchmarks in the field of open-domain question answering, and RAG's architecture, which combines retrieval and generation, has contributed to its strong performance across these tasks. However, for the most current results and any new datasets where RAG may have set records, I recommend checking the latest research papers or leaderboard updates in the field.",
           "baseline_verdict": "partial",
           "baseline_score": 0.5,
-          "latency_s": 1.582,
+          "latency_s": 2.091,
           "rag_cost_usd": 0.0003725399999999999,
           "faithfulness": 1.0,
           "faithfulness_reason": "The answer accurately reflects the information in the context regarding RAG setting a new state of the art on the specified open-domain question answering datasets."
@@ -873,6 +894,7 @@
           "retrieval_metrics": null,
           "cited_pages": [],
           "citation_correct": null,
+          "citation_supported": null,
           "rag_answer": "The provided context passages do not contain any information regarding RAG's performance on the ImageNet image-classification benchmark, including its top-1 accuracy.",
           "rag_verdict": "correct",
           "rag_reason": "The candidate accurately states that the context does not provide information about RAG's performance on ImageNet.",
@@ -880,10 +902,10 @@
           "baseline_answer": "RAG (Retrieval-Augmented Generation) is primarily a model designed for natural language processing tasks, particularly in the context of generating text based on retrieved information. It is not specifically designed for image classification tasks like those evaluated on the ImageNet benchmark. \n\nFor image classification on ImageNet, models such as convolutional neural networks (CNNs) or vision transformers (ViTs) are typically used. If you are looking for the top-1 accuracy of a specific image classification model on ImageNet, please specify the model, and I can provide that information if available.",
           "baseline_verdict": "correct",
           "baseline_score": 1.0,
-          "latency_s": 1.207,
+          "latency_s": 1.204,
           "rag_cost_usd": 0.00037373999999999996,
           "faithfulness": 1.0,
-          "faithfulness_reason": "The answer correctly states that the context does not provide information about RAG's performance on the ImageNet image-classification benchmark."
+          "faithfulness_reason": "The answer correctly states that the context does not provide information about RAG's performance on the ImageNet benchmark."
         }
       ]
     },
@@ -912,11 +934,12 @@
         ],
         "baseline_accuracy_pct": 62.5,
         "citation_accuracy_pct": 71.4,
+        "citation_supported_pct": 100.0,
         "hallucination_rate_unanswerable_pct": 0.0,
-        "avg_latency_s": 1.774,
-        "p95_latency_s": 3.001,
-        "avg_cost_per_query_usd": 0.00034,
-        "total_cost_usd": 0.002718,
+        "avg_latency_s": 1.365,
+        "p95_latency_s": 1.824,
+        "avg_cost_per_query_usd": 0.000338,
+        "total_cost_usd": 0.002706,
         "n_answerable": 7,
         "rag_lift_pts": 31.3,
         "faithfulness_avg": 1.0
@@ -951,14 +974,15 @@
             1
           ],
           "citation_correct": true,
+          "citation_supported": true,
           "rag_answer": "The stated author of the Bitcoin whitepaper is Satoshi Nakamoto [p.1].",
           "rag_verdict": "correct",
-          "rag_reason": "The candidate states the same key fact as the reference answer.",
+          "rag_reason": "The candidate accurately states the author of the Bitcoin whitepaper as Satoshi Nakamoto.",
           "rag_score": 1.0,
-          "baseline_answer": "The stated author of the Bitcoin whitepaper is Satoshi Nakamoto. The whitepaper, titled \"Bitcoin: A Peer-to-Peer Electronic Cash System,\" was published in 2008 and outlines the principles and mechanics of Bitcoin. Satoshi Nakamoto is a pseudonymous person or group of people whose true identity remains unknown.",
+          "baseline_answer": "The stated author of the Bitcoin whitepaper is Satoshi Nakamoto. The whitepaper, titled \"Bitcoin: A Peer-to-Peer Electronic Cash System,\" was published in 2008 and outlines the principles and mechanics of Bitcoin. The true identity of Satoshi Nakamoto remains unknown.",
           "baseline_verdict": "correct",
           "baseline_score": 1.0,
-          "latency_s": 1.051,
+          "latency_s": 1.184,
           "rag_cost_usd": 0.00036473,
           "faithfulness": 1.0,
           "faithfulness_reason": "The answer correctly identifies Satoshi Nakamoto as the author of the Bitcoin whitepaper, which is explicitly stated in the context."
@@ -993,17 +1017,18 @@
             3
           ],
           "citation_correct": true,
-          "rag_answer": "The mechanism that chains blocks together and makes past records infeasible to change is the proof-of-work system. Once the CPU effort has been expended to satisfy the proof-of-work for a block, that block cannot be changed without redoing the work. Additionally, as later blocks are chained after it, the work to change a past block would include redoing all the blocks that follow it, making it computationally impractical for an attacker to alter the history of transactions if honest nodes control a majority of CPU power [p.3].",
+          "citation_supported": true,
+          "rag_answer": "The mechanism that chains blocks together and makes past records infeasible to change is the proof-of-work system. Once the CPU effort has been expended to satisfy the proof-of-work for a block, that block cannot be changed without redoing the work. As later blocks are chained after it, the work to change a block would include redoing all the blocks after it, making it computationally impractical to alter past records if honest nodes control a majority of CPU power [p.3].",
           "rag_verdict": "partial",
           "rag_reason": "The candidate correctly describes the proof-of-work system but does not specifically mention that it is hash-based, which is a key detail.",
           "rag_score": 0.5,
-          "baseline_answer": "The mechanism that chains blocks together and makes past records infeasible to change is called **cryptographic hashing**. In blockchain technology, each block contains a cryptographic hash of the previous block, along with its own data and a timestamp. This creates a chain of blocks, where each block is linked to its predecessor.\n\nWhen a block is created, it generates a unique hash based on its contents. If someone attempts to alter the data in a previous block, the hash of that block would change, which would then invalidate the hashes of all subsequent blocks. This is because each block's hash is dependent on the hash of the previous block. \n\nAdditionally, the decentralized nature of blockchain networks, where multiple copies of the blockchain are maintained across many nodes, further secures the integrity of the data. To successfully alter a block, an attacker would need to change that block and all subsequent blocks on a majority of the network's nodes, which is computationally infeasible in a well-established blockchain.\n\nThis combination of cryptographic hashing and decentralization makes it extremely difficult to change past records in a blockchain.",
+          "baseline_answer": "The mechanism that chains blocks together and makes past records infeasible to change is called **cryptographic hashing**. In blockchain technology, each block contains a cryptographic hash of the previous block, along with its own data and a timestamp. This creates a chain of blocks, where each block is linked to the one before it.\n\nWhen a block is created, it generates a unique hash based on its contents. If someone attempts to alter the data in a previous block, the hash of that block would change, which would then invalidate the hashes of all subsequent blocks. This is because each block's hash is dependent on the hash of the previous block. \n\nAdditionally, the decentralized nature of blockchain networks, where multiple copies of the blockchain are maintained across many nodes, further secures the integrity of the data. To successfully change a block, an attacker would need to alter that block and all subsequent blocks on a majority of the network's nodes, which is computationally infeasible in a well-secured blockchain. This combination of cryptographic hashing and decentralization makes past records in a blockchain very difficult to change.",
           "baseline_verdict": "partial",
           "baseline_score": 0.5,
-          "latency_s": 1.916,
-          "rag_cost_usd": 0.00033105,
+          "latency_s": 1.89,
+          "rag_cost_usd": 0.00032565000000000003,
           "faithfulness": 1.0,
-          "faithfulness_reason": "The answer accurately describes the proof-of-work system and its implications for altering past records, which are fully supported by the context."
+          "faithfulness_reason": "The answer accurately describes the proof-of-work system and its role in making past records infeasible to change, as supported by the context."
         },
         {
           "id": "btc03",
@@ -1034,14 +1059,15 @@
             3
           ],
           "citation_correct": true,
+          "citation_supported": true,
           "rag_answer": "The hash function named for the proof-of-work is SHA-256 [p.3].",
           "rag_verdict": "correct",
-          "rag_reason": "The candidate states the same key fact as the reference answer.",
+          "rag_reason": "The candidate correctly identifies SHA-256 as the hash function named for the proof-of-work.",
           "rag_score": 1.0,
           "baseline_answer": "The hash function named for the proof-of-work is called \"SHA-256,\" which stands for Secure Hash Algorithm 256-bit. It is widely used in Bitcoin's proof-of-work mechanism to secure transactions and create new blocks in the blockchain. However, it's important to note that while SHA-256 is the specific hash function used in Bitcoin, the concept of proof-of-work itself can be implemented with various hash functions.",
           "baseline_verdict": "correct",
           "baseline_score": 1.0,
-          "latency_s": 0.807,
+          "latency_s": 0.908,
           "rag_cost_usd": 0.00032408000000000003,
           "faithfulness": 1.0,
           "faithfulness_reason": "The answer correctly identifies SHA-256 as the hash function used in the proof-of-work system, which is explicitly mentioned in the context."
@@ -1075,14 +1101,15 @@
             2
           ],
           "citation_correct": false,
+          "citation_supported": true,
           "rag_answer": "The system solves the double-spending problem without relying on a trusted third party. It does this by using a peer-to-peer network to publicly announce transactions and agree on a single history of the order in which they were received, allowing the payee to verify that previous owners did not sign any earlier transactions [p.2].",
           "rag_verdict": "correct",
           "rag_reason": "The candidate accurately states that the system solves the double-spending problem without relying on a trusted third party.",
           "rag_score": 1.0,
-          "baseline_answer": "The system you are referring to likely addresses the problem of trust and verification in transactions or interactions between parties. This is commonly seen in decentralized systems, such as blockchain technology, which enables peer-to-peer transactions without the need for a trusted third party, like a bank or a notary.\n\nBy using cryptographic techniques and consensus mechanisms, these systems can ensure that:\n\n1. **Integrity**: Data cannot be altered without consensus from the network, ensuring that all parties have access to the same information.\n2. **Transparency**: Transactions are recorded on a public ledger, allowing anyone to verify them without needing to trust a central authority.\n3. **Security**: Cryptographic methods protect the data and the identities of the participants, reducing the risk of fraud.\n4. **Decentralization**: The absence of a central authority reduces the risk of single points of failure and censorship.\n\nOverall, such systems solve the problem of establishing trust and verifying transactions in a way that is secure, transparent, and efficient, without relying on intermediaries.",
+          "baseline_answer": "The system you are referring to likely addresses the problem of trust and verification in transactions or interactions between parties. This is commonly seen in decentralized systems, such as blockchain technology, which enables peer-to-peer transactions without the need for a trusted third party, like a bank or a notary.\n\nBy using cryptographic techniques and consensus mechanisms, these systems can ensure that:\n\n1. **Integrity**: Data cannot be altered without consensus from the network, ensuring that all parties have access to the same information.\n2. **Transparency**: Transactions are recorded on a public ledger, allowing anyone to verify them independently.\n3. **Security**: Cryptographic methods protect the data from unauthorized access and fraud.\n4. **Decentralization**: No single entity controls the system, reducing the risk of manipulation or failure.\n\nOverall, such systems solve the problem of establishing trust in environments where parties may not know or trust each other, enabling secure and verifiable transactions without intermediaries.",
           "baseline_verdict": "partial",
           "baseline_score": 0.5,
-          "latency_s": 3.001,
+          "latency_s": 1.824,
           "rag_cost_usd": 0.00039376999999999994,
           "faithfulness": 1.0,
           "faithfulness_reason": "The answer accurately describes how the system solves the double-spending problem using a peer-to-peer network and public transaction announcements, which is supported by the context."
@@ -1116,17 +1143,18 @@
             3
           ],
           "citation_correct": false,
-          "rag_answer": "Honest nodes treat the longest chain as the authoritative one, as they always consider it to be the correct chain and will keep working on extending it [p.3].",
+          "citation_supported": true,
+          "rag_answer": "Honest nodes treat the longest chain as the correct one and will keep working on extending it [p.3].",
           "rag_verdict": "correct",
-          "rag_reason": "The candidate accurately states that honest nodes treat the longest chain as authoritative, aligning with the reference answer.",
+          "rag_reason": "The candidate accurately states that honest nodes treat the longest chain as the correct one, aligning with the reference answer.",
           "rag_score": 1.0,
-          "baseline_answer": "Honest nodes in a blockchain network typically treat the longest chain (or the chain with the most accumulated proof of work, in the case of proof-of-work blockchains) as authoritative. This principle is often referred to as the \"longest chain rule.\" In proof-of-stake systems, the chain with the most stake backing it may be considered authoritative. The idea is that the longest chain represents the most work or investment put into the network, and thus it is assumed to be the most valid and trustworthy representation of the blockchain's history.",
+          "baseline_answer": "Honest nodes in a blockchain network typically treat the longest chain (or the chain with the most cumulative proof of work, in the case of proof-of-work blockchains) as authoritative. This principle is often referred to as the \"longest chain rule.\" In proof-of-stake systems, the chain with the most stake backing it may be considered authoritative. The idea is that the longest chain represents the most work or the most investment in the network, and thus is the most trustworthy version of the blockchain.",
           "baseline_verdict": "partial",
           "baseline_score": 0.5,
-          "latency_s": 4.178,
-          "rag_cost_usd": 0.00027416999999999996,
+          "latency_s": 0.953,
+          "rag_cost_usd": 0.00026756999999999996,
           "faithfulness": 1.0,
-          "faithfulness_reason": "The answer accurately reflects the context, which states that nodes always consider the longest chain to be the correct one and will keep working on extending it."
+          "faithfulness_reason": "The answer accurately reflects the information provided in the context about how honest nodes operate in the network."
         },
         {
           "id": "btc06",
@@ -1157,14 +1185,15 @@
             4
           ],
           "citation_correct": true,
+          "citation_supported": true,
           "rag_answer": "A block's transactions are hashed into a Merkle Tree, with only the root stored in the block header [p.4].",
           "rag_verdict": "correct",
           "rag_reason": "The candidate accurately states that a block's transactions are hashed into a Merkle Tree and mentions that only the root is stored in the block header.",
           "rag_score": 1.0,
-          "baseline_answer": "In a blockchain, a block's transactions are typically hashed into a **Merkle tree** (or binary hash tree). The Merkle tree allows for efficient and secure verification of the integrity of the transactions within the block. Only the root hash of the Merkle tree is stored in the block header, which provides a compact representation of all the transactions in that block. This structure enables quick verification of whether a specific transaction is included in the block without needing to examine all the transactions individually.",
+          "baseline_answer": "In blockchain technology, the transactions within a block are typically hashed into a **Merkle tree** (or binary hash tree). In this structure, each leaf node represents a hash of a transaction, and non-leaf nodes are hashes of their respective child nodes. The root of this Merkle tree, known as the **Merkle root**, is stored in the block header. This allows for efficient and secure verification of the transactions contained in the block.",
           "baseline_verdict": "correct",
           "baseline_score": 1.0,
-          "latency_s": 1.064,
+          "latency_s": 1.576,
           "rag_cost_usd": 0.00030753,
           "faithfulness": 1.0,
           "faithfulness_reason": "The answer accurately reflects the information provided in the context about how transactions are hashed into a Merkle Tree and that only the root is stored in the block header."
@@ -1198,14 +1227,15 @@
             4
           ],
           "citation_correct": true,
+          "citation_supported": true,
           "rag_answer": "The first transaction in a block is a special transaction that starts a new coin owned by the creator of the block. This serves as an incentive for nodes to support the network and provides a way to initially distribute coins into circulation, since there is no central authority to issue them [p.4].",
           "rag_verdict": "correct",
           "rag_reason": "The candidate accurately describes the first transaction as a special transaction that starts a new coin owned by the block creator and correctly identifies its purpose as an incentive for nodes.",
           "rag_score": 1.0,
-          "baseline_answer": "The first transaction in a block is typically referred to as the \"coinbase transaction.\" This transaction is unique because it is created by a miner when they successfully mine a new block. The coinbase transaction serves several important purposes:\n\n1. **Reward for Mining**: It includes the block reward, which is the incentive given to the miner for successfully mining the block. This reward consists of newly created cryptocurrency (e.g., new bitcoins in the case of Bitcoin) and any transaction fees from the transactions included in that block.\n\n2. **Creation of New Coins**: The coinbase transaction is how new coins are introduced into circulation. For example, in Bitcoin, the coinbase transaction creates new bitcoins that did not previously exist.\n\n3. **No Inputs**: Unlike regular transactions, the coinbase transaction does not have any inputs. Instead, it is generated from scratch by the miner and can specify any amount of cryptocurrency as long as it does not exceed the block reward limit.\n\n4. **Block Identification**: The coinbase transaction often contains additional information, such as a reference to the previous block's hash, and may include a message or a nonce used in the mining process.\n\nOverall, the coinbase transaction is a fundamental part of the blockchain's economic model, incentivizing miners to secure the network and validate transactions.",
+          "baseline_answer": "The first transaction in a block is typically referred to as the \"coinbase transaction.\" This transaction is unique because it is created by a miner when they successfully mine a new block. The coinbase transaction serves several important purposes:\n\n1. **Reward for Mining**: It includes the block reward, which is the incentive given to the miner for successfully mining the block. This reward consists of newly created cryptocurrency (e.g., new bitcoins in the case of Bitcoin) and any transaction fees from the transactions included in that block.\n\n2. **Creation of New Coins**: The coinbase transaction is how new coins are introduced into circulation. For example, in Bitcoin, the coinbase transaction creates new bitcoins that did not previously exist.\n\n3. **Block Identification**: The coinbase transaction can also include additional data, such as a reference to the previous block or a message from the miner, which can help in identifying the block and its context.\n\nOverall, the coinbase transaction is a fundamental part of the blockchain's economic model, incentivizing miners to secure the network and validate transactions.",
           "baseline_verdict": "partial",
           "baseline_score": 0.5,
-          "latency_s": 1.228,
+          "latency_s": 1.421,
           "rag_cost_usd": 0.00039703,
           "faithfulness": 1.0,
           "faithfulness_reason": "The answer accurately reflects the information provided in the context about the first transaction in a block and its role as an incentive for nodes."
@@ -1229,14 +1259,15 @@
           "retrieval_metrics": null,
           "cited_pages": [],
           "citation_correct": null,
+          "citation_supported": null,
           "rag_answer": "The provided context passages do not mention a fixed maximum supply of 21 million bitcoins. Therefore, I cannot provide an answer based on the given information.",
           "rag_verdict": "correct",
           "rag_reason": "The candidate accurately states that the context does not mention a fixed maximum supply of 21 million bitcoins.",
           "rag_score": 1.0,
-          "baseline_answer": "The fixed maximum supply of 21 million bitcoins is a fundamental feature of the Bitcoin protocol, designed to create scarcity and prevent inflation. This limit was established by Bitcoin's creator, Satoshi Nakamoto, and is hardcoded into the Bitcoin software. As new bitcoins are mined, the reward for mining decreases over time in a process known as \"halving,\" which occurs approximately every four years. This mechanism ensures that the total supply will never exceed 21 million bitcoins, making it a deflationary asset.",
+          "baseline_answer": "The fixed maximum supply of 21 million bitcoins is a fundamental feature of the Bitcoin protocol, designed to create scarcity and prevent inflation. This limit was established by Bitcoin's creator, Satoshi Nakamoto, and is hardcoded into the Bitcoin software. As of now, no more than 21 million bitcoins will ever be mined, which is expected to be reached around the year 2140 due to the halving events that occur approximately every four years, reducing the reward for mining new blocks. This capped supply is one of the key aspects that differentiates Bitcoin from traditional fiat currencies, which can be printed in unlimited quantities by central banks.",
           "baseline_verdict": "incorrect",
           "baseline_score": 0.0,
-          "latency_s": 0.946,
+          "latency_s": 1.167,
           "rag_cost_usd": 0.00032606,
           "faithfulness": 1.0,
           "faithfulness_reason": "The answer correctly identifies that the context does not mention a fixed maximum supply of 21 million bitcoins, and thus appropriately declines to provide an answer."
@@ -1268,14 +1299,15 @@
         ],
         "baseline_accuracy_pct": 43.8,
         "citation_accuracy_pct": 14.3,
+        "citation_supported_pct": 100.0,
         "hallucination_rate_unanswerable_pct": 0.0,
-        "avg_latency_s": 1.048,
-        "p95_latency_s": 1.129,
-        "avg_cost_per_query_usd": 0.000374,
-        "total_cost_usd": 0.002991,
+        "avg_latency_s": 1.683,
+        "p95_latency_s": 1.307,
+        "avg_cost_per_query_usd": 0.000384,
+        "total_cost_usd": 0.00307,
         "n_answerable": 7,
         "rag_lift_pts": 50.0,
-        "faithfulness_avg": 0.938
+        "faithfulness_avg": 1.0
       },
       "results": [
         {
@@ -1307,6 +1339,7 @@
             89
           ],
           "citation_correct": false,
+          "citation_supported": true,
           "rag_answer": "The GitLab annual report covers the fiscal year ended January 31, 2026 [p.89].",
           "rag_verdict": "correct",
           "rag_reason": "The candidate states the same key fact as the reference answer regarding the fiscal year.",
@@ -1314,10 +1347,10 @@
           "baseline_answer": "GitLab's fiscal year typically runs from February 1 to January 31 of the following year. For example, if you are looking at their annual report for the fiscal year 2023, it would cover the period from February 1, 2022, to January 31, 2023. If you have a specific report in mind, please provide the year, and I can confirm the fiscal year it covers.",
           "baseline_verdict": "incorrect",
           "baseline_score": 0.0,
-          "latency_s": 0.864,
-          "rag_cost_usd": 0.00035558,
-          "faithfulness": 0.5,
-          "faithfulness_reason": "The answer correctly states that the GitLab annual report covers the fiscal year ended January 31, 2026, but the reference to [p.89] is not supported by the provided context."
+          "latency_s": 1.307,
+          "rag_cost_usd": 0.00036187999999999997,
+          "faithfulness": 1.0,
+          "faithfulness_reason": "The answer accurately states that the GitLab annual report covers the fiscal year ended January 31, 2026, which is supported by the context."
         },
         {
           "id": "gtlb02",
@@ -1348,6 +1381,7 @@
             23
           ],
           "citation_correct": false,
+          "citation_supported": true,
           "rag_answer": "GitLab is incorporated in the State of Delaware [p.23].",
           "rag_verdict": "correct",
           "rag_reason": "The candidate states that GitLab is incorporated in Delaware, which matches the reference answer.",
@@ -1355,8 +1389,8 @@
           "baseline_answer": "GitLab is incorporated in the state of Delaware.",
           "baseline_verdict": "correct",
           "baseline_score": 1.0,
-          "latency_s": 1.027,
-          "rag_cost_usd": 0.00030683,
+          "latency_s": 0.749,
+          "rag_cost_usd": 0.00031703,
           "faithfulness": 1.0,
           "faithfulness_reason": "The answer accurately states that GitLab is incorporated in the State of Delaware, which is supported by the context."
         },
@@ -1389,15 +1423,16 @@
             87
           ],
           "citation_correct": false,
+          "citation_supported": true,
           "rag_answer": "GitLab's Class A common stock is traded under the ticker symbol \u201cGTLB\u201d on The Nasdaq Global Select Market, or Nasdaq [p.87].",
           "rag_verdict": "partial",
           "rag_reason": "The candidate correctly states the ticker symbol GTLB and the exchange as Nasdaq, but it inaccurately specifies 'Global Select Market' instead of just 'The Nasdaq Stock Market'.",
           "rag_score": 0.5,
-          "baseline_answer": "GitLab's Class A common stock trades under the ticker symbol \"GTLB\" on the Nasdaq stock exchange.",
+          "baseline_answer": "GitLab's Class A common stock trades under the ticker symbol **GTLB** on the **Nasdaq** exchange.",
           "baseline_verdict": "correct",
           "baseline_score": 1.0,
-          "latency_s": 1.129,
-          "rag_cost_usd": 0.00036953999999999996,
+          "latency_s": 0.981,
+          "rag_cost_usd": 0.00037508999999999996,
           "faithfulness": 1.0,
           "faithfulness_reason": "The answer accurately states that GitLab's Class A common stock is traded under the ticker symbol 'GTLB' on The Nasdaq Global Select Market, which is supported by the context."
         },
@@ -1431,6 +1466,7 @@
             23
           ],
           "citation_correct": false,
+          "citation_supported": true,
           "rag_answer": "GitLab does not currently have a headquarters as it is a remote-only company, meaning that all of its team members work remotely [p.23].",
           "rag_verdict": "correct",
           "rag_reason": "The candidate accurately states that GitLab does not have a headquarters and is a remote-only company.",
@@ -1438,8 +1474,8 @@
           "baseline_answer": "GitLab's corporate headquarters is located in San Francisco, California, USA.",
           "baseline_verdict": "incorrect",
           "baseline_score": 0.0,
-          "latency_s": 1.078,
-          "rag_cost_usd": 0.00041801999999999996,
+          "latency_s": 1.188,
+          "rag_cost_usd": 0.00042657,
           "faithfulness": 1.0,
           "faithfulness_reason": "The answer accurately reflects the information in the context that GitLab is a remote-only company and does not have a headquarters."
         },
@@ -1475,15 +1511,16 @@
             10
           ],
           "citation_correct": false,
+          "citation_supported": true,
           "rag_answer": "GitLab's total revenue for fiscal year 2026 was $955.2 million [p.10].",
           "rag_verdict": "correct",
-          "rag_reason": "The candidate states the same key figure as the reference answer with minor wording differences.",
+          "rag_reason": "The candidate states the same key figure as the reference answer, with minor wording differences.",
           "rag_score": 1.0,
-          "baseline_answer": "As of my last knowledge update in October 2023, I do not have access to specific financial data for GitLab's fiscal year 2026, as that information would not have been available at that time. For the most accurate and up-to-date financial information, I recommend checking GitLab's official investor relations website or their latest financial reports.",
+          "baseline_answer": "I'm sorry, but I don't have access to real-time data or projections beyond October 2023. For the most accurate and up-to-date information regarding GitLab's total revenue for fiscal 2026, I recommend checking their official financial reports or investor relations website.",
           "baseline_verdict": "incorrect",
           "baseline_score": 0.0,
-          "latency_s": 1.082,
-          "rag_cost_usd": 0.00040804,
+          "latency_s": 1.056,
+          "rag_cost_usd": 0.00042438999999999997,
           "faithfulness": 1.0,
           "faithfulness_reason": "The answer accurately reflects the total revenue for fiscal year 2026 as stated in the context."
         },
@@ -1516,15 +1553,16 @@
             10
           ],
           "citation_correct": false,
+          "citation_supported": true,
           "rag_answer": "GitLab's total revenue grew by 26% in fiscal year 2026 compared to the prior year, fiscal year 2025 [p.10].",
           "rag_verdict": "correct",
           "rag_reason": "The candidate states the same key fact of a 26% growth in revenue as the reference answer.",
           "rag_score": 1.0,
-          "baseline_answer": "I'm sorry, but I don't have access to real-time data or specific financial reports for GitLab or any other company beyond my last training cut-off in October 2023. To find the percentage growth of GitLab's total revenue in fiscal 2026 compared to the prior year, you would need to look at their official financial statements or reports for that period. Typically, this information can be found in their annual reports or earnings releases.",
+          "baseline_answer": "I'm sorry, but I don't have access to real-time data or specific financial reports beyond October 2023. To find the percentage growth of GitLab's total revenue in fiscal 2026 compared to the prior year, you would need to look at their financial statements or earnings reports for that period. Typically, this information can be found on GitLab's investor relations website or in financial news articles covering their earnings.",
           "baseline_verdict": "incorrect",
           "baseline_score": 0.0,
-          "latency_s": 1.143,
-          "rag_cost_usd": 0.00041464999999999997,
+          "latency_s": 6.007,
+          "rag_cost_usd": 0.00042919999999999997,
           "faithfulness": 1.0,
           "faithfulness_reason": "The answer accurately reflects the information provided in the context regarding GitLab's total revenue growth of 26% from fiscal year 2025 to fiscal year 2026."
         },
@@ -1557,6 +1595,7 @@
             17
           ],
           "citation_correct": true,
+          "citation_supported": true,
           "rag_answer": "As of January 31, 2026, GitLab had approximately 2,580 team members in 60 countries [p.17].",
           "rag_verdict": "correct",
           "rag_reason": "The candidate states the same key facts regarding the number of team members and countries as the reference answer.",
@@ -1564,10 +1603,10 @@
           "baseline_answer": "As of my last knowledge update in October 2023, GitLab had over 1,600 team members distributed across more than 60 countries. However, for the most current and accurate information, I recommend checking GitLab's official website or their latest reports, as these numbers can change frequently.",
           "baseline_verdict": "partial",
           "baseline_score": 0.5,
-          "latency_s": 0.955,
-          "rag_cost_usd": 0.00029411,
+          "latency_s": 1.097,
+          "rag_cost_usd": 0.00029936,
           "faithfulness": 1.0,
-          "faithfulness_reason": "The answer accurately reflects the information provided in the context regarding the number of team members and the countries they are located in."
+          "faithfulness_reason": "The answer accurately reflects the information provided in the context regarding the number of team members and the countries they are in as of January 31, 2026."
         },
         {
           "id": "gtlb08",
@@ -1588,23 +1627,24 @@
           "retrieval_metrics": null,
           "cited_pages": [],
           "citation_correct": null,
+          "citation_supported": null,
           "rag_answer": "The context passages do not provide any information regarding revenue from GitLab's chain of physical retail stores in fiscal 2026. Therefore, I cannot answer that question.",
           "rag_verdict": "correct",
           "rag_reason": "The candidate accurately states that the information is not available in the context.",
           "rag_score": 1.0,
-          "baseline_answer": "As of my last knowledge update in October 2023, GitLab does not operate a chain of physical retail stores. GitLab is primarily a software development platform that provides a web-based Git repository manager with features such as issue tracking, continuous integration, and more. If there have been any developments or changes regarding GitLab's business model or revenue sources after that date, I would not be aware of them. Please check the latest financial reports or news releases from GitLab for the most current information.",
+          "baseline_answer": "As of my last knowledge update in October 2023, GitLab does not operate a chain of physical retail stores. GitLab is primarily a software development platform that provides a DevOps lifecycle tool. If there have been any developments or changes regarding GitLab's business model or revenue streams after that date, I would not be aware of them. Please check the latest financial reports or news sources for the most current information.",
           "baseline_verdict": "correct",
           "baseline_score": 1.0,
-          "latency_s": 1.107,
-          "rag_cost_usd": 0.00042441999999999995,
+          "latency_s": 1.083,
+          "rag_cost_usd": 0.00043687,
           "faithfulness": 1.0,
-          "faithfulness_reason": "The answer correctly identifies that the context does not provide information about revenue from GitLab's chain of physical retail stores in fiscal 2026."
+          "faithfulness_reason": "The answer correctly states that the context does not provide information about revenue from GitLab's chain of physical retail stores in fiscal 2026."
         }
       ]
     }
   ],
   "meta": {
-    "label": "gate-hybrid",
+    "label": "hybrid",
     "strategy": "hybrid",
     "rerank": false,
     "top_k": 5,
@@ -1613,5 +1653,6 @@
     "generation_model": "gpt-4o-mini",
     "embedding_model": "text-embedding-3-large",
     "judge_model": "gpt-4o-mini"
-  }
+  },
+  "stamp": "20260728T033211Z"
 }

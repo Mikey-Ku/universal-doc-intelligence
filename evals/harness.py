@@ -207,8 +207,17 @@ def evaluate_item(item: dict, collection: str, cfg: RunConfig) -> dict:
     rmetrics = retrieval_metrics(gold, retrieved_pages)
 
     cited = cited_pages(rag_answer)
+    # Two different citation questions, deliberately kept apart:
+    #   - citation_correct: does the citation match a curated gold page? This is a
+    #     strict LOWER BOUND — when a fact appears in several places, a citation can
+    #     be genuinely right yet not match the gold list.
+    #   - citation_supported: is every cited page one the model was actually shown?
+    #     This catches fabricated page numbers and needs no gold curation.
     citation_correct = (
         bool(set(cited) & set(gold)) if (gold and cited) else (None if not gold else False)
+    )
+    citation_supported = (
+        all(p in retrieved_pages for p in cited) if cited else None
     )
 
     embed_tokens = len(_ENCODER.encode(question))
@@ -233,6 +242,7 @@ def evaluate_item(item: dict, collection: str, cfg: RunConfig) -> dict:
         "retrieval_metrics": rmetrics,
         "cited_pages": cited,
         "citation_correct": citation_correct,
+        "citation_supported": citation_supported,
         "rag_answer": rag_answer,
         "rag_verdict": rag_verdict["verdict"],
         "rag_reason": rag_verdict["reason"],
@@ -265,6 +275,7 @@ def summarize(rows: list[dict]) -> dict:
     answerable = [r for r in rows if r["answerable"]]
     unanswerable = [r for r in rows if not r["answerable"]]
     citeable = [r for r in rows if r["citation_correct"] is not None]
+    supported = [r for r in rows if r.get("citation_supported") is not None]
     faiths = [r["faithfulness"] for r in rows if "faithfulness" in r]
 
     out = {
@@ -279,6 +290,9 @@ def summarize(rows: list[dict]) -> dict:
         "retrieval_hit_ci95": ci_pct([1.0 if m["hit"] else 0.0 for m in rm]),
         "baseline_accuracy_pct": _pct([r["baseline_score"] for r in rows]),
         "citation_accuracy_pct": _pct([1.0 if r["citation_correct"] else 0.0 for r in citeable]),
+        "citation_supported_pct": _pct(
+            [1.0 if r["citation_supported"] else 0.0 for r in supported]
+        ),
         "hallucination_rate_unanswerable_pct": _pct(
             [0.0 if r["rag_verdict"] == "correct" else 1.0 for r in unanswerable]
         ),
