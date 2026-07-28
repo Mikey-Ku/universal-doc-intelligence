@@ -25,6 +25,15 @@ SEC_SUBMISSIONS_URL = "https://data.sec.gov/submissions/CIK{cik}.json"
 SEC_ARCHIVE_URL = "https://www.sec.gov/Archives/edgar/data/{cik}/{accession}/{document}"
 DEFAULT_FORMS = ("10-K", "10-Q", "8-K")
 
+# Each cohort stresses a different retrieval problem. Keeping these sets in code
+# makes evaluation runs reproducible while the filing manifests can be refreshed.
+TRIAL_SETS: dict[str, tuple[str, ...]] = {
+    "big-tech-control": ("AAPL", "MSFT", "GOOGL", "AMZN", "NVDA"),
+    "focused-b2b": ("GTLB", "S", "PCOR", "IOT"),
+    "vertical-products": ("AXON", "TOST", "VEEV", "DUOL"),
+    "emerging-regulated": ("RKLB", "JOBY", "HIMS", "LMND"),
+}
+
 
 @dataclass(frozen=True)
 class Company:
@@ -233,7 +242,17 @@ def download_documents(
 
 def _parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Collect public SEC filings into a manifest.")
-    parser.add_argument("tickers", nargs="+", help="Ticker symbols, e.g. AAPL MSFT GOOGL AMZN")
+    parser.add_argument("tickers", nargs="*", help="Ticker symbols, e.g. AAPL MSFT GOOGL AMZN")
+    parser.add_argument(
+        "--trial-set",
+        choices=sorted(TRIAL_SETS),
+        help="Use a reproducible evaluation cohort instead of listing tickers",
+    )
+    parser.add_argument(
+        "--list-trial-sets",
+        action="store_true",
+        help="Print the available evaluation cohorts and exit",
+    )
     parser.add_argument("--forms", nargs="+", default=list(DEFAULT_FORMS), help="SEC forms")
     parser.add_argument("--limit", type=int, default=3, help="Max filings per ticker")
     parser.add_argument(
@@ -262,6 +281,16 @@ def _parse_args() -> argparse.Namespace:
 
 def main() -> None:
     args = _parse_args()
+    if args.list_trial_sets:
+        for name, tickers in TRIAL_SETS.items():
+            print(f"{name}: {' '.join(tickers)}")
+        return
+
+    tickers = list(TRIAL_SETS[args.trial_set]) if args.trial_set else args.tickers
+    if not tickers:
+        raise SystemExit("Provide ticker symbols or choose --trial-set.")
+    if args.trial_set and args.tickers:
+        raise SystemExit("Use either ticker symbols or --trial-set, not both.")
     if not args.user_agent:
         raise SystemExit(
             "Provide --user-agent or SEC_USER_AGENT, e.g. "
@@ -269,7 +298,7 @@ def main() -> None:
         )
 
     documents = collect_filings(
-        tickers=args.tickers,
+        tickers=tickers,
         forms=set(args.forms),
         limit=args.limit,
         user_agent=args.user_agent,

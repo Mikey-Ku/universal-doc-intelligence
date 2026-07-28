@@ -1,6 +1,7 @@
 import json
 
 from docintel.sources.sec import (
+    TRIAL_SETS,
     Company,
     accession_path,
     build_archive_url,
@@ -9,6 +10,15 @@ from docintel.sources.sec import (
     resolve_companies,
     write_manifest,
 )
+
+
+def test_trial_sets_cover_control_and_smaller_company_cohorts():
+    assert TRIAL_SETS["big-tech-control"] == ("AAPL", "MSFT", "GOOGL", "AMZN", "NVDA")
+    assert "GTLB" in TRIAL_SETS["focused-b2b"]
+    assert "RKLB" in TRIAL_SETS["emerging-regulated"]
+
+    all_tickers = [ticker for tickers in TRIAL_SETS.values() for ticker in tickers]
+    assert len(all_tickers) == len(set(all_tickers))
 
 
 def test_padded_cik_normalizes_to_ten_digits():
