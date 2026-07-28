@@ -30,10 +30,18 @@ def _get_client() -> OpenAI:
 
 
 def _format_context(chunks: list[dict]) -> str:
+    """Render retrieved chunks as labelled context blocks.
+
+    The section anchor is shown alongside the page so the model knows where a
+    passage sits in the document. The citation contract stays ``[p.<n>]`` so
+    citation accuracy remains comparable across runs.
+    """
     blocks = []
     for c in chunks:
         page = c["metadata"].get("page_number", "?")
-        blocks.append(f"[p.{page}]\n{c['text']}")
+        section = c["metadata"].get("section") or ""
+        header = f"[p.{page}]" + (f" — {section}" if section else "")
+        blocks.append(f"{header}\n{c['text']}")
     return "\n\n---\n\n".join(blocks)
 
 

@@ -98,7 +98,8 @@ async function ask(){
       })});
     if(!res.ok) throw new Error(await res.text());
     const d = await res.json();
-    const chunks = d.chunks.map(c=>`<div class="chunk"><div class="meta">page ${c.page} · score ${c.score}</div>${
+    const chunks = d.chunks.map(c=>`<div class="chunk"><div class="meta">page ${c.page}${
+      c.section ? ' · <b>'+c.section.replace(/</g,'&lt;')+'</b>' : ''} · score ${c.score}</div>${
       c.text.replace(/</g,'&lt;')}</div>`).join('');
     $('#out').innerHTML = `
       <div class="card">

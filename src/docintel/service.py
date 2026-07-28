@@ -56,6 +56,7 @@ def answer_query(
         "chunks": [
             {
                 "page": c["metadata"].get("page_number"),
+                "section": c["metadata"].get("section") or "",
                 "score": round(float(c.get("score", 0.0)), 4),
                 "text": c["text"][:600],
             }

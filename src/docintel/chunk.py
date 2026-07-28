@@ -25,6 +25,7 @@ class Chunk:
     doc_id: str
     page_number: int
     text: str
+    section: str = ""  # section anchor inherited from the source page
 
 
 def chunk_pages(
@@ -55,6 +56,7 @@ def chunk_pages(
                     doc_id=page.doc_id,
                     page_number=page.page_number,
                     text=text,
+                    section=page.section,
                 )
             )
     return chunks

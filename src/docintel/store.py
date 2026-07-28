@@ -41,7 +41,10 @@ def upsert(
         ids=[c.chunk_id for c in chunks],
         embeddings=vectors,
         documents=[c.text for c in chunks],
-        metadatas=[{"doc_id": c.doc_id, "page_number": c.page_number} for c in chunks],
+        metadatas=[
+            {"doc_id": c.doc_id, "page_number": c.page_number, "section": c.section}
+            for c in chunks
+        ],
     )
 
 
