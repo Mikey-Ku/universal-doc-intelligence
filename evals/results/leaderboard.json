@@ -1,0 +1,626 @@
+{
+  "stamp": "20260724T230232Z",
+  "top_k": 5,
+  "runs": [
+    {
+      "label": "dense",
+      "config": {
+        "label": "dense",
+        "strategy": "dense",
+        "rerank": false,
+        "top_k": 5,
+        "chunk_tokens": 512,
+        "overlap_tokens": 64,
+        "generation_model": "gpt-4o-mini",
+        "embedding_model": "text-embedding-3-large",
+        "judge_model": "gpt-4o-mini"
+      },
+      "overall": {
+        "n_questions": 35,
+        "retrieval_hit_rate_pct": 77.4,
+        "recall_at_k": 0.723,
+        "precision_at_k": 0.316,
+        "mrr": 0.653,
+        "ndcg_at_k": 0.672,
+        "rag_accuracy_pct": 87.1,
+        "rag_accuracy_ci95": [
+          75.7,
+          95.7
+        ],
+        "retrieval_hit_ci95": [
+          61.3,
+          90.3
+        ],
+        "baseline_accuracy_pct": 38.6,
+        "citation_accuracy_pct": 64.5,
+        "hallucination_rate_unanswerable_pct": 0.0,
+        "avg_latency_s": 1.231,
+        "p95_latency_s": 2.0,
+        "avg_cost_per_query_usd": 0.000323,
+        "total_cost_usd": 0.011294,
+        "n_answerable": 31,
+        "rag_lift_pts": 48.5
+      },
+      "per_document": {
+        "apple-10k": {
+          "n_questions": 11,
+          "retrieval_hit_rate_pct": 90.0,
+          "recall_at_k": 0.867,
+          "precision_at_k": 0.46,
+          "mrr": 0.825,
+          "ndcg_at_k": 0.816,
+          "rag_accuracy_pct": 90.9,
+          "rag_accuracy_ci95": [
+            72.7,
+            100.0
+          ],
+          "retrieval_hit_ci95": [
+            70.0,
+            100.0
+          ],
+          "baseline_accuracy_pct": 18.2,
+          "citation_accuracy_pct": 90.0,
+          "hallucination_rate_unanswerable_pct": 0.0,
+          "avg_latency_s": 1.248,
+          "p95_latency_s": 2.0,
+          "avg_cost_per_query_usd": 0.000335,
+          "total_cost_usd": 0.003684,
+          "n_answerable": 10,
+          "rag_lift_pts": 72.7
+        },
+        "rag-paper": {
+          "n_questions": 8,
+          "retrieval_hit_rate_pct": 57.1,
+          "recall_at_k": 0.5,
+          "precision_at_k": 0.229,
+          "mrr": 0.333,
+          "ndcg_at_k": 0.411,
+          "rag_accuracy_pct": 62.5,
+          "rag_accuracy_ci95": [
+            37.5,
+            87.5
+          ],
+          "retrieval_hit_ci95": [
+            14.3,
+            85.7
+          ],
+          "baseline_accuracy_pct": 43.8,
+          "citation_accuracy_pct": 42.9,
+          "hallucination_rate_unanswerable_pct": 0.0,
+          "avg_latency_s": 1.343,
+          "p95_latency_s": 1.412,
+          "avg_cost_per_query_usd": 0.00033,
+          "total_cost_usd": 0.00264,
+          "n_answerable": 7,
+          "rag_lift_pts": 18.7
+        },
+        "bitcoin": {
+          "n_questions": 8,
+          "retrieval_hit_rate_pct": 85.7,
+          "recall_at_k": 0.786,
+          "precision_at_k": 0.286,
+          "mrr": 0.667,
+          "ndcg_at_k": 0.713,
+          "rag_accuracy_pct": 93.8,
+          "rag_accuracy_ci95": [
+            81.2,
+            100.0
+          ],
+          "retrieval_hit_ci95": [
+            57.1,
+            100.0
+          ],
+          "baseline_accuracy_pct": 62.5,
+          "citation_accuracy_pct": 57.1,
+          "hallucination_rate_unanswerable_pct": 0.0,
+          "avg_latency_s": 1.287,
+          "p95_latency_s": 1.596,
+          "avg_cost_per_query_usd": 0.000287,
+          "total_cost_usd": 0.002298,
+          "n_answerable": 7,
+          "rag_lift_pts": 31.3
+        },
+        "gitlab-10k": {
+          "n_questions": 8,
+          "retrieval_hit_rate_pct": 71.4,
+          "recall_at_k": 0.679,
+          "precision_at_k": 0.229,
+          "mrr": 0.714,
+          "ndcg_at_k": 0.688,
+          "rag_accuracy_pct": 100.0,
+          "rag_accuracy_ci95": [
+            100.0,
+            100.0
+          ],
+          "retrieval_hit_ci95": [
+            42.9,
+            100.0
+          ],
+          "baseline_accuracy_pct": 37.5,
+          "citation_accuracy_pct": 57.1,
+          "hallucination_rate_unanswerable_pct": 0.0,
+          "avg_latency_s": 1.041,
+          "p95_latency_s": 1.192,
+          "avg_cost_per_query_usd": 0.000334,
+          "total_cost_usd": 0.002672,
+          "n_answerable": 7,
+          "rag_lift_pts": 62.5
+        }
+      },
+      "vs_dense": {
+        "delta": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "p_value": 1.0,
+        "significant": false
+      }
+    },
+    {
+      "label": "bm25",
+      "config": {
+        "label": "bm25",
+        "strategy": "bm25",
+        "rerank": false,
+        "top_k": 5,
+        "chunk_tokens": 512,
+        "overlap_tokens": 64,
+        "generation_model": "gpt-4o-mini",
+        "embedding_model": "text-embedding-3-large",
+        "judge_model": "gpt-4o-mini"
+      },
+      "overall": {
+        "n_questions": 35,
+        "retrieval_hit_rate_pct": 64.5,
+        "recall_at_k": 0.508,
+        "precision_at_k": 0.187,
+        "mrr": 0.462,
+        "ndcg_at_k": 0.501,
+        "rag_accuracy_pct": 87.1,
+        "rag_accuracy_ci95": [
+          77.1,
+          95.7
+        ],
+        "retrieval_hit_ci95": [
+          48.4,
+          80.6
+        ],
+        "baseline_accuracy_pct": 38.6,
+        "citation_accuracy_pct": 45.2,
+        "hallucination_rate_unanswerable_pct": 0.0,
+        "avg_latency_s": 0.915,
+        "p95_latency_s": 1.521,
+        "avg_cost_per_query_usd": 0.000378,
+        "total_cost_usd": 0.01323,
+        "n_answerable": 31,
+        "rag_lift_pts": 48.5
+      },
+      "per_document": {
+        "apple-10k": {
+          "n_questions": 11,
+          "retrieval_hit_rate_pct": 70.0,
+          "recall_at_k": 0.4,
+          "precision_at_k": 0.16,
+          "mrr": 0.442,
+          "ndcg_at_k": 0.513,
+          "rag_accuracy_pct": 90.9,
+          "rag_accuracy_ci95": [
+            72.7,
+            100.0
+          ],
+          "retrieval_hit_ci95": [
+            40.0,
+            100.0
+          ],
+          "baseline_accuracy_pct": 18.2,
+          "citation_accuracy_pct": 50.0,
+          "hallucination_rate_unanswerable_pct": 0.0,
+          "avg_latency_s": 0.761,
+          "p95_latency_s": 0.948,
+          "avg_cost_per_query_usd": 0.00037,
+          "total_cost_usd": 0.004068,
+          "n_answerable": 10,
+          "rag_lift_pts": 72.7
+        },
+        "rag-paper": {
+          "n_questions": 8,
+          "retrieval_hit_rate_pct": 71.4,
+          "recall_at_k": 0.643,
+          "precision_at_k": 0.2,
+          "mrr": 0.345,
+          "ndcg_at_k": 0.419,
+          "rag_accuracy_pct": 87.5,
+          "rag_accuracy_ci95": [
+            68.8,
+            100.0
+          ],
+          "retrieval_hit_ci95": [
+            42.9,
+            100.0
+          ],
+          "baseline_accuracy_pct": 43.8,
+          "citation_accuracy_pct": 42.9,
+          "hallucination_rate_unanswerable_pct": 0.0,
+          "avg_latency_s": 1.104,
+          "p95_latency_s": 1.56,
+          "avg_cost_per_query_usd": 0.000394,
+          "total_cost_usd": 0.00315,
+          "n_answerable": 7,
+          "rag_lift_pts": 43.7
+        },
+        "bitcoin": {
+          "n_questions": 8,
+          "retrieval_hit_rate_pct": 85.7,
+          "recall_at_k": 0.857,
+          "precision_at_k": 0.314,
+          "mrr": 0.786,
+          "ndcg_at_k": 0.798,
+          "rag_accuracy_pct": 93.8,
+          "rag_accuracy_ci95": [
+            81.2,
+            100.0
+          ],
+          "retrieval_hit_ci95": [
+            57.1,
+            100.0
+          ],
+          "baseline_accuracy_pct": 62.5,
+          "citation_accuracy_pct": 85.7,
+          "hallucination_rate_unanswerable_pct": 0.0,
+          "avg_latency_s": 1.01,
+          "p95_latency_s": 1.19,
+          "avg_cost_per_query_usd": 0.000372,
+          "total_cost_usd": 0.002979,
+          "n_answerable": 7,
+          "rag_lift_pts": 31.3
+        },
+        "gitlab-10k": {
+          "n_questions": 8,
+          "retrieval_hit_rate_pct": 28.6,
+          "recall_at_k": 0.179,
+          "precision_at_k": 0.086,
+          "mrr": 0.286,
+          "ndcg_at_k": 0.268,
+          "rag_accuracy_pct": 75.0,
+          "rag_accuracy_ci95": [
+            37.5,
+            100.0
+          ],
+          "retrieval_hit_ci95": [
+            0.0,
+            57.1
+          ],
+          "baseline_accuracy_pct": 37.5,
+          "citation_accuracy_pct": 0.0,
+          "hallucination_rate_unanswerable_pct": 0.0,
+          "avg_latency_s": 0.841,
+          "p95_latency_s": 0.894,
+          "avg_cost_per_query_usd": 0.000379,
+          "total_cost_usd": 0.003033,
+          "n_answerable": 7,
+          "rag_lift_pts": 37.5
+        }
+      },
+      "vs_dense": {
+        "delta": 0.0,
+        "ci95": [
+          -14.3,
+          14.3
+        ],
+        "p_value": 1.0,
+        "significant": false
+      }
+    },
+    {
+      "label": "hybrid",
+      "config": {
+        "label": "hybrid",
+        "strategy": "hybrid",
+        "rerank": false,
+        "top_k": 5,
+        "chunk_tokens": 512,
+        "overlap_tokens": 64,
+        "generation_model": "gpt-4o-mini",
+        "embedding_model": "text-embedding-3-large",
+        "judge_model": "gpt-4o-mini"
+      },
+      "overall": {
+        "n_questions": 35,
+        "retrieval_hit_rate_pct": 87.1,
+        "recall_at_k": 0.79,
+        "precision_at_k": 0.265,
+        "mrr": 0.647,
+        "ndcg_at_k": 0.687,
+        "rag_accuracy_pct": 94.3,
+        "rag_accuracy_ci95": [
+          88.6,
+          98.6
+        ],
+        "retrieval_hit_ci95": [
+          74.2,
+          96.8
+        ],
+        "baseline_accuracy_pct": 38.6,
+        "citation_accuracy_pct": 61.3,
+        "hallucination_rate_unanswerable_pct": 0.0,
+        "avg_latency_s": 1.239,
+        "p95_latency_s": 1.753,
+        "avg_cost_per_query_usd": 0.000367,
+        "total_cost_usd": 0.01285,
+        "n_answerable": 31,
+        "rag_lift_pts": 55.7
+      },
+      "per_document": {
+        "apple-10k": {
+          "n_questions": 11,
+          "retrieval_hit_rate_pct": 100.0,
+          "recall_at_k": 0.85,
+          "precision_at_k": 0.32,
+          "mrr": 0.673,
+          "ndcg_at_k": 0.712,
+          "rag_accuracy_pct": 100.0,
+          "rag_accuracy_ci95": [
+            100.0,
+            100.0
+          ],
+          "retrieval_hit_ci95": [
+            100.0,
+            100.0
+          ],
+          "baseline_accuracy_pct": 18.2,
+          "citation_accuracy_pct": 90.0,
+          "hallucination_rate_unanswerable_pct": 0.0,
+          "avg_latency_s": 1.159,
+          "p95_latency_s": 1.295,
+          "avg_cost_per_query_usd": 0.000367,
+          "total_cost_usd": 0.004035,
+          "n_answerable": 10,
+          "rag_lift_pts": 81.8
+        },
+        "rag-paper": {
+          "n_questions": 8,
+          "retrieval_hit_rate_pct": 85.7,
+          "recall_at_k": 0.786,
+          "precision_at_k": 0.2,
+          "mrr": 0.548,
+          "ndcg_at_k": 0.63,
+          "rag_accuracy_pct": 87.5,
+          "rag_accuracy_ci95": [
+            68.8,
+            100.0
+          ],
+          "retrieval_hit_ci95": [
+            57.1,
+            100.0
+          ],
+          "baseline_accuracy_pct": 43.8,
+          "citation_accuracy_pct": 57.1,
+          "hallucination_rate_unanswerable_pct": 0.0,
+          "avg_latency_s": 1.071,
+          "p95_latency_s": 1.273,
+          "avg_cost_per_query_usd": 0.000388,
+          "total_cost_usd": 0.003107,
+          "n_answerable": 7,
+          "rag_lift_pts": 43.7
+        },
+        "bitcoin": {
+          "n_questions": 8,
+          "retrieval_hit_rate_pct": 85.7,
+          "recall_at_k": 0.857,
+          "precision_at_k": 0.343,
+          "mrr": 0.786,
+          "ndcg_at_k": 0.798,
+          "rag_accuracy_pct": 93.8,
+          "rag_accuracy_ci95": [
+            81.2,
+            100.0
+          ],
+          "retrieval_hit_ci95": [
+            57.1,
+            100.0
+          ],
+          "baseline_accuracy_pct": 62.5,
+          "citation_accuracy_pct": 71.4,
+          "hallucination_rate_unanswerable_pct": 0.0,
+          "avg_latency_s": 1.543,
+          "p95_latency_s": 1.615,
+          "avg_cost_per_query_usd": 0.00034,
+          "total_cost_usd": 0.002718,
+          "n_answerable": 7,
+          "rag_lift_pts": 31.3
+        },
+        "gitlab-10k": {
+          "n_questions": 8,
+          "retrieval_hit_rate_pct": 71.4,
+          "recall_at_k": 0.643,
+          "precision_at_k": 0.171,
+          "mrr": 0.571,
+          "ndcg_at_k": 0.597,
+          "rag_accuracy_pct": 93.8,
+          "rag_accuracy_ci95": [
+            81.2,
+            100.0
+          ],
+          "retrieval_hit_ci95": [
+            42.9,
+            100.0
+          ],
+          "baseline_accuracy_pct": 37.5,
+          "citation_accuracy_pct": 14.3,
+          "hallucination_rate_unanswerable_pct": 0.0,
+          "avg_latency_s": 1.214,
+          "p95_latency_s": 1.395,
+          "avg_cost_per_query_usd": 0.000374,
+          "total_cost_usd": 0.00299,
+          "n_answerable": 7,
+          "rag_lift_pts": 56.3
+        }
+      },
+      "vs_dense": {
+        "delta": 7.1,
+        "ci95": [
+          -1.4,
+          17.1
+        ],
+        "p_value": 0.193,
+        "significant": false
+      }
+    },
+    {
+      "label": "hybrid+rerank",
+      "config": {
+        "label": "hybrid+rerank",
+        "strategy": "hybrid",
+        "rerank": true,
+        "top_k": 5,
+        "chunk_tokens": 512,
+        "overlap_tokens": 64,
+        "generation_model": "gpt-4o-mini",
+        "embedding_model": "text-embedding-3-large",
+        "judge_model": "gpt-4o-mini"
+      },
+      "overall": {
+        "n_questions": 35,
+        "retrieval_hit_rate_pct": 93.5,
+        "recall_at_k": 0.855,
+        "precision_at_k": 0.323,
+        "mrr": 0.776,
+        "ndcg_at_k": 0.795,
+        "rag_accuracy_pct": 94.3,
+        "rag_accuracy_ci95": [
+          87.1,
+          100.0
+        ],
+        "retrieval_hit_ci95": [
+          83.9,
+          100.0
+        ],
+        "baseline_accuracy_pct": 38.6,
+        "citation_accuracy_pct": 83.9,
+        "hallucination_rate_unanswerable_pct": 0.0,
+        "avg_latency_s": 2.343,
+        "p95_latency_s": 3.132,
+        "avg_cost_per_query_usd": 0.000357,
+        "total_cost_usd": 0.012485,
+        "n_answerable": 31,
+        "rag_lift_pts": 55.7
+      },
+      "per_document": {
+        "apple-10k": {
+          "n_questions": 11,
+          "retrieval_hit_rate_pct": 100.0,
+          "recall_at_k": 0.95,
+          "precision_at_k": 0.4,
+          "mrr": 0.82,
+          "ndcg_at_k": 0.837,
+          "rag_accuracy_pct": 100.0,
+          "rag_accuracy_ci95": [
+            100.0,
+            100.0
+          ],
+          "retrieval_hit_ci95": [
+            100.0,
+            100.0
+          ],
+          "baseline_accuracy_pct": 18.2,
+          "citation_accuracy_pct": 100.0,
+          "hallucination_rate_unanswerable_pct": 0.0,
+          "avg_latency_s": 2.243,
+          "p95_latency_s": 2.482,
+          "avg_cost_per_query_usd": 0.000371,
+          "total_cost_usd": 0.004077,
+          "n_answerable": 10,
+          "rag_lift_pts": 81.8
+        },
+        "rag-paper": {
+          "n_questions": 8,
+          "retrieval_hit_rate_pct": 85.7,
+          "recall_at_k": 0.786,
+          "precision_at_k": 0.286,
+          "mrr": 0.786,
+          "ndcg_at_k": 0.773,
+          "rag_accuracy_pct": 81.2,
+          "rag_accuracy_ci95": [
+            56.2,
+            100.0
+          ],
+          "retrieval_hit_ci95": [
+            57.1,
+            100.0
+          ],
+          "baseline_accuracy_pct": 43.8,
+          "citation_accuracy_pct": 71.4,
+          "hallucination_rate_unanswerable_pct": 0.0,
+          "avg_latency_s": 2.515,
+          "p95_latency_s": 2.753,
+          "avg_cost_per_query_usd": 0.000354,
+          "total_cost_usd": 0.002831,
+          "n_answerable": 7,
+          "rag_lift_pts": 37.4
+        },
+        "bitcoin": {
+          "n_questions": 8,
+          "retrieval_hit_rate_pct": 85.7,
+          "recall_at_k": 0.786,
+          "precision_at_k": 0.314,
+          "mrr": 0.69,
+          "ndcg_at_k": 0.732,
+          "rag_accuracy_pct": 93.8,
+          "rag_accuracy_ci95": [
+            81.2,
+            100.0
+          ],
+          "retrieval_hit_ci95": [
+            57.1,
+            100.0
+          ],
+          "baseline_accuracy_pct": 62.5,
+          "citation_accuracy_pct": 85.7,
+          "hallucination_rate_unanswerable_pct": 0.0,
+          "avg_latency_s": 2.462,
+          "p95_latency_s": 3.226,
+          "avg_cost_per_query_usd": 0.000337,
+          "total_cost_usd": 0.002697,
+          "n_answerable": 7,
+          "rag_lift_pts": 31.3
+        },
+        "gitlab-10k": {
+          "n_questions": 8,
+          "retrieval_hit_rate_pct": 100.0,
+          "recall_at_k": 0.857,
+          "precision_at_k": 0.257,
+          "mrr": 0.79,
+          "ndcg_at_k": 0.82,
+          "rag_accuracy_pct": 100.0,
+          "rag_accuracy_ci95": [
+            100.0,
+            100.0
+          ],
+          "retrieval_hit_ci95": [
+            100.0,
+            100.0
+          ],
+          "baseline_accuracy_pct": 37.5,
+          "citation_accuracy_pct": 71.4,
+          "hallucination_rate_unanswerable_pct": 0.0,
+          "avg_latency_s": 2.19,
+          "p95_latency_s": 2.466,
+          "avg_cost_per_query_usd": 0.00036,
+          "total_cost_usd": 0.00288,
+          "n_answerable": 7,
+          "rag_lift_pts": 62.5
+        }
+      },
+      "vs_dense": {
+        "delta": 7.1,
+        "ci95": [
+          -1.4,
+          17.1
+        ],
+        "p_value": 0.169,
+        "significant": false
+      }
+    }
+  ]
+}
