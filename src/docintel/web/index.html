@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Universal Document Intelligence</title>
+<style>
+  :root{--bg:#0f1115;--panel:#171a21;--panel2:#1d222b;--ink:#e8ecf3;--mut:#93a0b4;
+    --line:#2a303c;--accent:#60a5fa;--good:#34d399;}
+  @media (prefers-color-scheme:light){:root{--bg:#f6f7f9;--panel:#fff;--panel2:#eef1f6;
+    --ink:#111726;--mut:#5a6678;--line:#e2e6ee;}}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font:15px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif}
+  .wrap{max-width:900px;margin:0 auto;padding:32px 20px 80px}
+  h1{font-size:24px;margin:0 0 2px;letter-spacing:-.02em}
+  .sub{color:var(--mut);font-size:14px;margin-bottom:20px}
+  .controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
+  select,input,button{font:inherit;color:var(--ink);background:var(--panel);
+    border:1px solid var(--line);border-radius:9px;padding:9px 12px}
+  input#q{flex:1;min-width:240px}
+  button{background:var(--accent);color:#08111f;border:none;font-weight:600;cursor:pointer}
+  button:disabled{opacity:.5;cursor:default}
+  label.ck{color:var(--mut);font-size:13px;display:flex;align-items:center;gap:6px}
+  .row{display:flex;gap:10px;margin:14px 0}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+  #answer{white-space:pre-wrap}
+  .badges{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  .badge{background:var(--panel2);border:1px solid var(--line);border-radius:20px;
+    padding:3px 11px;font-size:12.5px;color:var(--mut)}
+  .badge b{color:var(--ink)}
+  .cite{color:var(--good);font-weight:600}
+  details{margin-top:14px}
+  summary{cursor:pointer;color:var(--mut);font-size:13px;user-select:none}
+  .chunk{border-top:1px solid var(--line);padding:10px 0;font-size:13px}
+  .chunk .meta{color:var(--mut);font-size:12px;margin-bottom:4px}
+  .span{font-family:ui-monospace,Menlo,monospace;font-size:12.5px;color:var(--mut);padding:2px 0}
+  .span b{color:var(--ink)} .span .d{color:var(--accent)}
+  .err{color:#f87171}
+</style></head>
+<body><div class="wrap">
+  <h1>Universal Document Intelligence</h1>
+  <div class="sub">Ask a question about an indexed document. Answers are grounded in retrieved
+    passages and cite the page they came from.</div>
+
+  <div class="controls">
+    <select id="collection" title="document"></select>
+    <select id="strategy" title="retrieval strategy">
+      <option value="hybrid">hybrid</option>
+      <option value="dense">dense</option>
+      <option value="bm25">bm25</option>
+    </select>
+    <label class="ck"><input type="checkbox" id="rerank"> rerank</label>
+    <label class="ck">top-k <input type="number" id="topk" value="5" min="1" max="15" style="width:56px"></label>
+  </div>
+  <div class="controls">
+    <input id="q" placeholder="e.g. What were total net sales in fiscal 2023?"
+      onkeydown="if(event.key==='Enter')ask()">
+    <button id="ask" onclick="ask()">Ask</button>
+  </div>
+
+  <div id="out"></div>
+</div>
+<script>
+const $ = s => document.querySelector(s);
+
+async function loadCollections(){
+  try{
+    const cols = await (await fetch('/collections')).json();
+    const sel = $('#collection');
+    sel.innerHTML = cols.filter(c=>c.count>0)
+      .map(c=>`<option value="${c.name}">${c.name} (${c.count})</option>`).join('');
+  }catch(e){ $('#out').innerHTML = `<div class="card err">Could not load collections: ${e}</div>`; }
+}
+
+function renderSpans(spans, depth=0){
+  return spans.map(s=>{
+    const attrs = Object.entries(s.attributes||{})
+      .map(([k,v])=>`${k}=${Array.isArray(v)?'['+v+']':v}`).join(' ');
+    const pad = '&nbsp;'.repeat(depth*3);
+    return `<div class="span">${pad}<b>${s.name}</b> <span class="d">${s.duration_ms}ms</span> ${attrs}</div>`
+      + renderSpans(s.children||[], depth+1);
+  }).join('');
+}
+
+function withCitations(text){
+  return text.replace(/\[p\.?\s*(\d+)\]/g, '<span class="cite">[p.$1]</span>');
+}
+
+async function ask(){
+  const question = $('#q').value.trim();
+  if(!question) return;
+  $('#ask').disabled = true;
+  $('#out').innerHTML = '<div class="card">Thinking…</div>';
+  try{
+    const res = await fetch('/query', {method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({
+        question, collection: $('#collection').value, strategy: $('#strategy').value,
+        rerank: $('#rerank').checked, top_k: parseInt($('#topk').value)||5,
+      })});
+    if(!res.ok) throw new Error(await res.text());
+    const d = await res.json();
+    const chunks = d.chunks.map(c=>`<div class="chunk"><div class="meta">page ${c.page} · score ${c.score}</div>${
+      c.text.replace(/</g,'&lt;')}</div>`).join('');
+    $('#out').innerHTML = `
+      <div class="card">
+        <div id="answer">${withCitations(d.answer.replace(/</g,'&lt;'))}</div>
+        <div class="badges">
+          <span class="badge">cited pages <b>${d.citations.join(', ')||'—'}</b></span>
+          <span class="badge"><b>${d.latency_ms}</b> ms</span>
+          <span class="badge">$<b>${d.cost_usd.toFixed(6)}</b></span>
+          <span class="badge"><b>${d.chunks.length}</b> chunks</span>
+        </div>
+        <details><summary>Retrieved passages</summary>${chunks}</details>
+        <details><summary>Trace</summary>${renderSpans(d.trace)}</details>
+      </div>`;
+  }catch(e){
+    $('#out').innerHTML = `<div class="card err">${e.message||e}</div>`;
+  }finally{ $('#ask').disabled = false; }
+}
+loadCollections();
+</script>
+</body></html>
