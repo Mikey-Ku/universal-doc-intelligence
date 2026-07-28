@@ -37,19 +37,67 @@ def _format_context(chunks: list[dict]) -> str:
     return "\n\n---\n\n".join(blocks)
 
 
-def generate_answer(question: str, chunks: list[dict]) -> str:
-    """Produce a grounded, cited answer from the retrieved context."""
+def generate_answer_with_usage(
+    question: str, chunks: list[dict]
+) -> tuple[str, dict[str, int]]:
+    """Produce a grounded, cited answer and return it with token-usage counts.
+
+    Returns:
+        (answer_text, usage) where usage has ``prompt_tokens`` and
+        ``completion_tokens``. The evaluation harness uses the usage to compute
+        the per-query API cost.
+    """
     client = _get_client()
     context = _format_context(chunks)
     msg = client.chat.completions.create(
         model=settings.generation_model,
         max_tokens=1024,
+        temperature=0,  # deterministic grounded answers -> reproducible evals
         messages=[
             {"role": "system", "content": SYSTEM_PROMPT},
             {
                 "role": "user",
                 "content": f"Context passages:\n\n{context}\n\nQuestion: {question}",
-            }
+            },
         ],
     )
-    return msg.choices[0].message.content or ""
+    usage = {
+        "prompt_tokens": getattr(msg.usage, "prompt_tokens", 0),
+        "completion_tokens": getattr(msg.usage, "completion_tokens", 0),
+    }
+    return msg.choices[0].message.content or "", usage
+
+
+def generate_answer(question: str, chunks: list[dict]) -> str:
+    """Produce a grounded, cited answer from the retrieved context."""
+    answer, _usage = generate_answer_with_usage(question, chunks)
+    return answer
+
+
+BASELINE_SYSTEM = (
+    "You are a helpful assistant. Answer the user's question as accurately as you "
+    "can from your own knowledge. If you are not sure, say so."
+)
+
+
+def generate_baseline_with_usage(question: str) -> tuple[str, dict[str, int]]:
+    """Answer a question with NO retrieved context (vanilla-LLM baseline).
+
+    Used by the eval harness to measure how much retrieval actually adds over the
+    same model answering from parametric memory alone.
+    """
+    client = _get_client()
+    msg = client.chat.completions.create(
+        model=settings.generation_model,
+        max_tokens=1024,
+        temperature=0,
+        messages=[
+            {"role": "system", "content": BASELINE_SYSTEM},
+            {"role": "user", "content": question},
+        ],
+    )
+    usage = {
+        "prompt_tokens": getattr(msg.usage, "prompt_tokens", 0),
+        "completion_tokens": getattr(msg.usage, "completion_tokens", 0),
+    }
+    return msg.choices[0].message.content or "", usage

@@ -15,32 +15,43 @@ import argparse
 
 import structlog
 
-from .chunk import chunk_pages
+from .chunk import DEFAULT_CHUNK_TOKENS, DEFAULT_OVERLAP_TOKENS, chunk_pages
 from .embed import embed_texts
 from .generate import generate_answer
-from .ingest import load_pdf
+from .ingest import load_document
 from .retrieve import retrieve
 from .store import upsert
 
 log = structlog.get_logger()
 
 
-def index_document(path: str) -> int:
-    """Run ingest -> chunk -> embed -> store. Returns the number of chunks indexed."""
-    pages = load_pdf(path)
+def index_document(
+    path: str,
+    collection: str | None = None,
+    chunk_tokens: int = DEFAULT_CHUNK_TOKENS,
+    overlap_tokens: int = DEFAULT_OVERLAP_TOKENS,
+) -> int:
+    """Run ingest -> chunk -> embed -> store. Returns the number of chunks indexed.
+
+    ``collection`` targets a named vector collection so multiple documents can be
+    indexed and evaluated in isolation. ``chunk_tokens`` / ``overlap_tokens`` let
+    the chunk-size ablation index the same document under different chunkings.
+    Accepts PDF or HTML sources (see ``ingest.load_document``).
+    """
+    pages = load_document(path)
     log.info("ingested", path=path, pages=len(pages))
-    chunks = chunk_pages(pages)
+    chunks = chunk_pages(pages, chunk_tokens=chunk_tokens, overlap_tokens=overlap_tokens)
     log.info("chunked", chunks=len(chunks))
     vectors = embed_texts([c.text for c in chunks])
     log.info("embedded", vectors=len(vectors))
-    upsert(chunks, vectors)
+    upsert(chunks, vectors, collection=collection)
     log.info("stored", collection_size=len(chunks))
     return len(chunks)
 
 
-def answer(question: str, top_k: int = 5) -> str:
+def answer(question: str, top_k: int = 5, collection: str | None = None) -> str:
     """Run retrieve -> generate and return the grounded answer."""
-    chunks = retrieve(question, top_k=top_k)
+    chunks = retrieve(question, top_k=top_k, collection=collection)
     log.info("retrieved", question=question, hits=len(chunks))
     return generate_answer(question, chunks)
 

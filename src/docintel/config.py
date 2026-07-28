@@ -19,6 +19,7 @@ class Settings(BaseSettings):
 
     generation_model: str = "gpt-4o-mini"
     embedding_model: str = "text-embedding-3-large"
+    judge_model: str = "gpt-4o-mini"  # LLM-as-judge for the eval harness
 
     # paths
     raw_dir: Path = REPO_ROOT / "data" / "raw"
