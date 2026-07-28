@@ -1,0 +1,9 @@
+{
+  "_comment": "Quality bars enforced by evals/regression_gate.py. Set below current measured values to allow run-to-run noise but catch real regressions.",
+  "min_rag_accuracy_pct": 88.0,
+  "min_retrieval_hit_rate_pct": 80.0,
+  "min_faithfulness_avg": 0.90,
+  "max_hallucination_rate_unanswerable_pct": 10.0,
+  "max_p95_latency_s": 6.0,
+  "max_avg_cost_per_query_usd": 0.001
+}
