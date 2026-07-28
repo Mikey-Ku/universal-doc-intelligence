@@ -1,103 +1,122 @@
 # Universal Document Intelligence Platform
 
-A configurable **RAG + reasoning** system for asking grounded questions over long
-documents. It ingests PDFs, chunks source text, embeds chunks, stores them in a local
-vector database, retrieves relevant passages, and generates cited answers from the
-retrieved context.
+A configurable **RAG** system for asking grounded, page-cited questions over long
+documents — built **evaluation-first**: retrieval quality, answer grounding, latency,
+and cost are measured before any claim is made.
 
-The project is designed around measurable quality: retrieval behavior, answer grounding,
-latency, and cost should be evaluated before claims are made.
+It ingests PDFs or HTML, chunks and embeds the text, stores it in a local vector
+database, retrieves relevant passages (dense · BM25 · hybrid · rerank), and generates
+answers grounded in the retrieved context with inline page citations. A full evaluation
+harness measures the system across a multi-document corpus and compares retrieval
+strategies in an ablation.
 
-New here? Read [`LEARN.md`](./LEARN.md) for a compact architecture guide. There is also a
-click-through [CodeTour](./.tours/onboarding.tour) for the pipeline.
+New here? Read [`LEARN.md`](./LEARN.md) for a compact architecture guide, and
+[`docs/technical_notes/evaluation-report.md`](./docs/technical_notes/evaluation-report.md)
+for the measured results.
 
-## Status
+## What works today
 
-Working CLI product:
+- **Ingestion** — PDF (native pages) and HTML (SEC `.htm`, synthetic pages)
+- **Chunking** — token windows with configurable size / overlap
+- **Retrieval strategies** — dense, BM25, hybrid (Reciprocal Rank Fusion), optional rerank
+- **Generation** — OpenAI answers with inline `[p.N]` citations, grounded to context
+- **Evaluation harness** — multi-document corpus, retrieval IR metrics (recall@k, MRR,
+  nDCG), answer accuracy vs a no-retrieval baseline, citation accuracy, faithfulness,
+  hallucination rate, latency, and measured cost
+- **Ablation engine** — sweep retrieval strategies and chunk sizes; leaderboards + HTML report
+- **Service** — FastAPI `/query` `/index` `/collections` + a chat UI with cited-page
+  highlighting and a live span trace
+- **Observability** — lightweight span tracing on the query path
+- **Rigor** — bootstrap 95% CIs + paired significance tests, temperature-0 determinism,
+  git+data run provenance, a **CI regression gate** (fails the build on quality drops),
+  judge validation (Cohen's κ), and prompt-injection robustness probes
+- **Tests + lint** — 44 passing tests, Ruff clean
 
-- PDF ingestion with page metadata
-- token-aware chunking with overlap
-- OpenAI embeddings
-- Chroma persistent vector storage
-- dense vector retrieval
-- OpenAI answer generation with inline page citations
-- unit tests and lint checks
+### Measured headline (see the report for full detail)
 
-See [`ROADMAP.md`](./ROADMAP.md) for the capability plan and evaluation targets.
+Retrieval ablation on a 4-document corpus — Apple 10-K, the RAG paper, the Bitcoin
+whitepaper, and a **live SEC EDGAR filing** (GitLab's FY2026 10-K, fetched by the
+collector and ingested as HTML): **hybrid retrieval lifts answer accuracy 81.5% →
+94.4%** (dense→hybrid on the shared benchmark), corpus-wide **95.7%** answer accuracy
+vs a 42.9% no-retrieval baseline (**+52.8 pts**), 0.97 faithfulness, 0% hallucination,
+at ~$0.0004/query. *(Verified seed question sets; not a published benchmark — see the
+report's limitations.)*
 
 ## Stack
 
 | Layer | Choice |
 |---|---|
 | Language / packaging | Python 3.11+ · `uv` |
-| Generation | OpenAI via API |
-| Embeddings | OpenAI `text-embedding-3-large` |
-| Vector store | Chroma |
-| Configuration | `pydantic-settings` + `.env` |
-| Logging | `structlog` |
+| Generation / embeddings | OpenAI (`gpt-4o-mini`, `text-embedding-3-large`) |
+| Retrieval | Chroma (dense) + `rank_bm25` (sparse) + RRF |
+| Service | FastAPI · Uvicorn |
+| Config / logging | `pydantic-settings` · `structlog` |
 | Testing / linting | `pytest` · `ruff` |
 
 ## Quickstart
 
 ```bash
-# 1. install deps (uv)
 uv sync --extra dev
+cp .env.example .env            # add OPENAI_API_KEY (+ SEC_USER_AGENT for the collector)
 
-# 2. set keys
-cp .env.example .env   # then fill in OPENAI_API_KEY and SEC_USER_AGENT
-
-# 3. add a source PDF
-# save it under data/raw/, for example data/raw/apple-10k.pdf
-
-# 4. build the local vector index
+# index a document (PDF or HTML) and ask a question
 uv run python -m docintel.pipeline --index data/raw/apple-10k.pdf
-
-# 5. ask a question
 uv run python -m docintel.pipeline "What were Apple's total net sales in fiscal 2023?"
 ```
 
-## Quality Checks
+### Evaluate
 
-Current local verification: **13 passing tests**, Ruff clean, and source/test compilation
-clean.
+```bash
+uv run python evals/run_eval.py --strategy hybrid --faithfulness   # one config, full corpus
+uv run python evals/sweep.py                                       # retrieval-strategy ablation
+uv run python evals/chunk_sweep.py                                 # chunk-size ablation
+uv run python evals/report_html.py                                 # render results/report.html
+```
+
+### Rigor checks
+
+```bash
+uv run python evals/regression_gate.py     # fail if metrics drop below thresholds.json (CI gate)
+uv run python evals/robustness.py          # prompt-injection + determinism probes
+uv run python evals/judge_validation.py --template   # then fill human_labels.jsonl → Cohen's κ
+```
+
+### Serve (API + chat UI)
+
+```bash
+uv run uvicorn docintel.api:app --reload    # then open http://127.0.0.1:8000
+```
+
+## Quality checks
 
 ```bash
 uv run pytest
 uv run ruff check .
-uv run python -m compileall src tests
 ```
 
-## Public Source Collection
-
-The project includes a first connector for official SEC EDGAR filings, useful for
-competitor-analysis corpora across public companies.
+## Public source collection (SEC EDGAR)
 
 ```bash
-uv run python -m docintel.sources.sec AAPL MSFT GOOGL AMZN NVDA \
-  --forms 10-K 10-Q 8-K \
-  --limit 2 \
-  --manifest data/manifests/sec_ai_competitors.jsonl \
-  --user-agent "Your Name your-email@example.com"
+uv run python -m docintel.sources.sec --trial-set focused-b2b --limit 2 \
+  --user-agent "Your Name your-email@example.com" --download
 ```
 
-Add `--download` to save primary filing documents into ignored `data/raw/sec/`.
+Downloaded filings (`.htm`) are now ingestible directly via `--index`. See
+`--list-trial-sets` for the reproducible cohorts.
 
 ## Layout
 
 ```
-src/docintel/     pipeline modules: ingest → chunk → embed → store → retrieve → generate
-docs/technical_notes/  technical notes and decision records
-data/raw/         source documents (gitignored)
-data/manifests/   public source metadata manifests
+src/docintel/     ingest · chunk · embed · store · retrieve(rs) · generate · pipeline
+                  service · api · web/ · tracing · sources/
+evals/            harness · run_eval · sweep · chunk_sweep · judge · report_html · corpus + dataset
+docs/technical_notes/   methodology + measured evaluation report
+data/raw/         source documents (gitignored)   ·   data/manifests/  SEC metadata
 tests/            unit tests
 ```
 
-## Evaluation Targets
+## Scope
 
-The next major product capability is a reproducible evaluation harness:
-
-- fixed question set with expected answers and source pages
-- retrieval accuracy / recall at `k`
-- grounded-answer checks against retrieved context
-- vanilla-LLM baseline for comparison
-- latency and API cost tracking per query
+RAG, not fine-tuning. No agents or graph-RAG in v1. Accuracy claims are backed by the
+eval harness before publication; source documents, vector stores, and secrets stay out
+of git.
