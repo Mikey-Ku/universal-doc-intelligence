@@ -1,122 +1,264 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8">
+<html lang="en">
+<head>
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Universal Document Intelligence</title>
-<style>
-  :root{--bg:#0f1115;--panel:#171a21;--panel2:#1d222b;--ink:#e8ecf3;--mut:#93a0b4;
-    --line:#2a303c;--accent:#60a5fa;--good:#34d399;}
-  @media (prefers-color-scheme:light){:root{--bg:#f6f7f9;--panel:#fff;--panel2:#eef1f6;
-    --ink:#111726;--mut:#5a6678;--line:#e2e6ee;}}
-  *{box-sizing:border-box}
-  body{margin:0;background:var(--bg);color:var(--ink);
-    font:15px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif}
-  .wrap{max-width:900px;margin:0 auto;padding:32px 20px 80px}
-  h1{font-size:24px;margin:0 0 2px;letter-spacing:-.02em}
-  .sub{color:var(--mut);font-size:14px;margin-bottom:20px}
-  .controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
-  select,input,button{font:inherit;color:var(--ink);background:var(--panel);
-    border:1px solid var(--line);border-radius:9px;padding:9px 12px}
-  input#q{flex:1;min-width:240px}
-  button{background:var(--accent);color:#08111f;border:none;font-weight:600;cursor:pointer}
-  button:disabled{opacity:.5;cursor:default}
-  label.ck{color:var(--mut);font-size:13px;display:flex;align-items:center;gap:6px}
-  .row{display:flex;gap:10px;margin:14px 0}
-  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
-  #answer{white-space:pre-wrap}
-  .badges{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-  .badge{background:var(--panel2);border:1px solid var(--line);border-radius:20px;
-    padding:3px 11px;font-size:12.5px;color:var(--mut)}
-  .badge b{color:var(--ink)}
-  .cite{color:var(--good);font-weight:600}
-  details{margin-top:14px}
-  summary{cursor:pointer;color:var(--mut);font-size:13px;user-select:none}
-  .chunk{border-top:1px solid var(--line);padding:10px 0;font-size:13px}
-  .chunk .meta{color:var(--mut);font-size:12px;margin-bottom:4px}
-  .span{font-family:ui-monospace,Menlo,monospace;font-size:12.5px;color:var(--mut);padding:2px 0}
-  .span b{color:var(--ink)} .span .d{color:var(--accent)}
-  .err{color:#f87171}
-</style></head>
-<body><div class="wrap">
-  <h1>Universal Document Intelligence</h1>
-  <div class="sub">Ask a question about an indexed document. Answers are grounded in retrieved
-    passages and cite the page they came from.</div>
 
-  <div class="controls">
-    <select id="collection" title="document"></select>
-    <select id="strategy" title="retrieval strategy">
-      <option value="hybrid">hybrid</option>
-      <option value="dense">dense</option>
-      <option value="bm25">bm25</option>
-    </select>
-    <label class="ck"><input type="checkbox" id="rerank"> rerank</label>
-    <label class="ck">top-k <input type="number" id="topk" value="5" min="1" max="15" style="width:56px"></label>
-  </div>
-  <div class="controls">
-    <input id="q" placeholder="e.g. What were total net sales in fiscal 2023?"
-      onkeydown="if(event.key==='Enter')ask()">
-    <button id="ask" onclick="ask()">Ask</button>
-  </div>
+<!--
+  Styling comes from mk-ui, Michael's own element collection, vendored at
+  web/mk-ui.css and served by the API. There is deliberately no literal colour,
+  font, or spacing value below: everything reads from the collection's tokens,
+  so changing the accent upstream changes this page too.
+
+  What is left in the <style> block is layout that is specific to this app, and
+  three semantic rules that give a page citation, a retrieved passage, and a
+  trace span their meaning. Those are candidates to graduate upstream.
+-->
+<link rel="stylesheet" href="/mk-ui.css">
+<style>
+  body { background: var(--mk-bg); }
+  .page { padding: var(--mk-10) 0 var(--mk-16); }
+  .masthead { margin-bottom: var(--mk-8); }
+  .masthead h1 {
+    font-family: var(--mk-font-display);
+    font-size: var(--mk-text-3xl);
+    line-height: var(--mk-leading-tight);
+    margin: var(--mk-2) 0 var(--mk-3);
+  }
+  .masthead p { max-width: 62ch; }
+
+  .controls { align-items: flex-end; }
+  .controls .mk-field { min-width: 0; }
+  .ask-row { margin-top: var(--mk-4); align-items: stretch; }
+  .ask-row .mk-input { flex: 1; min-width: 240px; }
+
+  /* The answer keeps the model's own line breaks. Losing them turns a list of
+     three figures into one run-on sentence. */
+  .answer {
+    white-space: pre-wrap;
+    font-size: var(--mk-text-md);
+    line-height: var(--mk-leading-body);
+  }
+
+  /* A citation is the one thing on the page a reader is meant to check, so it
+     is the one thing that takes the accent. */
+  .cite {
+    color: var(--mk-accent);
+    font-family: var(--mk-font-display);
+    font-weight: 500;
+  }
+
+  .stats { margin-top: var(--mk-6); gap: var(--mk-8); }
+
+  /* Retrieved passages are evidence, not prose: monospaced page/score metadata
+     above the text the model was actually given. */
+  .passage { padding: var(--mk-4) 0; border-top: var(--mk-border-w) solid var(--mk-line); }
+  .passage:first-child { border-top: 0; }
+  .passage__meta {
+    font-family: var(--mk-font-mono);
+    font-size: var(--mk-text-xs);
+    color: var(--mk-text-muted);
+    margin-bottom: var(--mk-2);
+  }
+  .passage__text { font-size: var(--mk-text-sm); color: var(--mk-text); }
+
+  .span { font-family: var(--mk-font-mono); font-size: var(--mk-text-xs); padding: var(--mk-1) 0; }
+  .span__ms { color: var(--mk-accent); }
+  .span__attrs { color: var(--mk-text-faint); }
+
+  .disclosure { margin-top: var(--mk-6); }
+</style>
+</head>
+
+<body>
+<div class="mk-container page">
+
+  <header class="masthead">
+    <span class="mk-eyebrow">Universal Document Intelligence</span>
+    <h1>Ask a long document a question.</h1>
+    <p class="mk-muted">
+      Every answer is generated only from passages retrieved out of the document you
+      pick, and cites the page each fact came from. If the document does not contain
+      the answer, the system says so rather than filling the gap. The retrieved
+      passages and the full trace are below every answer, because an answer you
+      cannot audit is just a claim.
+    </p>
+  </header>
+
+  <section class="mk-card">
+    <div class="mk-card__body">
+      <div class="mk-row mk-wrap mk-gap-4 controls">
+        <div class="mk-field">
+          <label class="mk-label" for="collection">Document</label>
+          <select class="mk-select" id="collection"></select>
+          <span class="mk-hint">Each is indexed separately.</span>
+        </div>
+
+        <div class="mk-field">
+          <label class="mk-label" for="strategy">Retrieval</label>
+          <select class="mk-select" id="strategy">
+            <option value="hybrid">hybrid</option>
+            <option value="dense">dense</option>
+            <option value="bm25">bm25</option>
+          </select>
+          <span class="mk-hint">Hybrid fuses dense and BM25.</span>
+        </div>
+
+        <div class="mk-field">
+          <label class="mk-label" for="topk">Passages</label>
+          <select class="mk-select" id="topk">
+            <option>3</option><option selected>5</option><option>8</option><option>10</option>
+          </select>
+          <span class="mk-hint">How many the model is shown.</span>
+        </div>
+
+        <div class="mk-field">
+          <label class="mk-check"><input type="checkbox" id="rerank"> Rerank</label>
+          <span class="mk-hint">Better sourcing, about twice the latency.</span>
+        </div>
+      </div>
+
+      <div class="mk-row mk-gap-3 ask-row">
+        <input class="mk-input" id="q" autocomplete="off"
+               placeholder="What were total net sales in fiscal 2023?">
+        <button class="mk-btn mk-btn--primary" id="ask">Ask</button>
+      </div>
+    </div>
+  </section>
 
   <div id="out"></div>
 </div>
-<script>
-const $ = s => document.querySelector(s);
 
-async function loadCollections(){
-  try{
+<script>
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s).replace(/[&<>]/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+
+async function loadCollections() {
+  try {
     const cols = await (await fetch('/collections')).json();
-    const sel = $('#collection');
-    sel.innerHTML = cols.filter(c=>c.count>0)
-      .map(c=>`<option value="${c.name}">${c.name} (${c.count})</option>`).join('');
-  }catch(e){ $('#out').innerHTML = `<div class="card err">Could not load collections: ${e}</div>`; }
+    const indexed = cols.filter((c) => c.count > 0);
+    if (!indexed.length) {
+      $('#out').innerHTML = `<div class="mk-alert mk-alert--warn disclosure">
+        Nothing is indexed yet. Index a document first, for example
+        <code class="mk-mono">uv run python -m docintel.pipeline --index data/raw/apple-10k.pdf</code>.
+      </div>`;
+      $('#ask').disabled = true;
+      return;
+    }
+    $('#collection').innerHTML = indexed
+      .map((c) => `<option value="${esc(c.name)}">${esc(c.name)} (${c.count} chunks)</option>`)
+      .join('');
+  } catch (e) {
+    $('#out').innerHTML = `<div class="mk-alert mk-alert--danger disclosure">Could not load documents: ${esc(e)}</div>`;
+  }
 }
 
-function renderSpans(spans, depth=0){
-  return spans.map(s=>{
-    const attrs = Object.entries(s.attributes||{})
-      .map(([k,v])=>`${k}=${Array.isArray(v)?'['+v+']':v}`).join(' ');
-    const pad = '&nbsp;'.repeat(depth*3);
-    return `<div class="span">${pad}<b>${s.name}</b> <span class="d">${s.duration_ms}ms</span> ${attrs}</div>`
-      + renderSpans(s.children||[], depth+1);
+// The citation is the auditable part of the answer, so it is marked up rather
+// than left as plain text the eye slides over.
+const withCitations = (text) =>
+  esc(text).replace(/\[p\.?\s*(\d+)\]/g, '<span class="cite">[p.$1]</span>');
+
+function renderSpans(spans, depth = 0) {
+  return spans.map((s) => {
+    const attrs = Object.entries(s.attributes || {})
+      .map(([k, v]) => `${k}=${Array.isArray(v) ? '[' + v + ']' : v}`).join('  ');
+    const pad = '&nbsp;'.repeat(depth * 3);
+    return `<div class="span">${pad}${esc(s.name)}
+      <span class="span__ms">${s.duration_ms}ms</span>
+      <span class="span__attrs">${esc(attrs)}</span></div>`
+      + renderSpans(s.children || [], depth + 1);
   }).join('');
 }
 
-function withCitations(text){
-  return text.replace(/\[p\.?\s*(\d+)\]/g, '<span class="cite">[p.$1]</span>');
+function disclosure(label, body) {
+  return `<div class="mk-acc disclosure">
+    <div class="mk-acc__item">
+      <button class="mk-acc__trigger" aria-expanded="false">${label}<i>&rsaquo;</i></button>
+      <div class="mk-acc__panel"><div>${body}</div></div>
+    </div>
+  </div>`;
 }
 
-async function ask(){
+async function ask() {
   const question = $('#q').value.trim();
-  if(!question) return;
+  if (!question) return;
   $('#ask').disabled = true;
-  $('#out').innerHTML = '<div class="card">Thinking…</div>';
-  try{
-    const res = await fetch('/query', {method:'POST', headers:{'Content-Type':'application/json'},
+  $('#out').innerHTML = `<div class="mk-card disclosure"><div class="mk-card__body">
+    <div class="mk-skeleton" style="height:13px;width:72%"></div>
+    <div class="mk-skeleton" style="height:13px;width:54%;margin-top:8px"></div>
+  </div></div>`;
+
+  try {
+    const res = await fetch('/query', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        question, collection: $('#collection').value, strategy: $('#strategy').value,
-        rerank: $('#rerank').checked, top_k: parseInt($('#topk').value)||5,
-      })});
-    if(!res.ok) throw new Error(await res.text());
+        question,
+        collection: $('#collection').value,
+        strategy: $('#strategy').value,
+        rerank: $('#rerank').checked,
+        top_k: parseInt($('#topk').value) || 5,
+      }),
+    });
+    if (!res.ok) throw new Error(await res.text());
     const d = await res.json();
-    const chunks = d.chunks.map(c=>`<div class="chunk"><div class="meta">page ${c.page}${
-      c.section ? ' · <b>'+c.section.replace(/</g,'&lt;')+'</b>' : ''} · score ${c.score}</div>${
-      c.text.replace(/</g,'&lt;')}</div>`).join('');
+
+    const passages = d.chunks.map((c) => `
+      <div class="passage">
+        <div class="passage__meta">page ${c.page}${c.section ? '  ·  ' + esc(c.section) : ''}  ·  score ${c.score}</div>
+        <div class="passage__text">${esc(c.text)}</div>
+      </div>`).join('');
+
+    const cited = d.citations.length
+      ? d.citations.map((p) => `<span class="mk-badge mk-badge--accent">p.${esc(p)}</span>`).join(' ')
+      : '<span class="mk-badge">no page cited</span>';
+
     $('#out').innerHTML = `
-      <div class="card">
-        <div id="answer">${withCitations(d.answer.replace(/</g,'&lt;'))}</div>
-        <div class="badges">
-          <span class="badge">cited pages <b>${d.citations.join(', ')||'—'}</b></span>
-          <span class="badge"><b>${d.latency_ms}</b> ms</span>
-          <span class="badge">$<b>${d.cost_usd.toFixed(6)}</b></span>
-          <span class="badge"><b>${d.chunks.length}</b> chunks</span>
+      <section class="mk-card disclosure">
+        <div class="mk-card__body">
+          <div class="answer">${withCitations(d.answer)}</div>
+
+          <div class="mk-row mk-wrap mk-gap-2" style="margin-top:var(--mk-5)">${cited}</div>
+
+          <div class="mk-row mk-wrap stats">
+            <div class="mk-stat">
+              <span class="mk-eyebrow">Latency</span>
+              <span class="mk-stat__value">${d.latency_ms}<span class="mk-faint"> ms</span></span>
+            </div>
+            <div class="mk-stat">
+              <span class="mk-eyebrow">Cost</span>
+              <span class="mk-stat__value">$${d.cost_usd.toFixed(5)}</span>
+            </div>
+            <div class="mk-stat">
+              <span class="mk-eyebrow">Passages read</span>
+              <span class="mk-stat__value">${d.chunks.length}</span>
+            </div>
+          </div>
+
+          ${disclosure(`What the model was given (${d.chunks.length} passages)`, passages)}
+          ${disclosure('Trace', renderSpans(d.trace))}
         </div>
-        <details><summary>Retrieved passages</summary>${chunks}</details>
-        <details><summary>Trace</summary>${renderSpans(d.trace)}</details>
-      </div>`;
-  }catch(e){
-    $('#out').innerHTML = `<div class="card err">${e.message||e}</div>`;
-  }finally{ $('#ask').disabled = false; }
+      </section>`;
+  } catch (e) {
+    $('#out').innerHTML = `<div class="mk-alert mk-alert--danger disclosure">${esc(e.message || e)}</div>`;
+  } finally {
+    $('#ask').disabled = false;
+  }
 }
+
+$('#ask').addEventListener('click', ask);
+$('#q').addEventListener('keydown', (e) => { if (e.key === 'Enter') ask(); });
+
+// The accordion is CSS-driven off aria-expanded, so the only thing script has
+// to do is flip the attribute. Delegated, because panels are rendered per query.
+document.addEventListener('click', (e) => {
+  const t = e.target.closest('.mk-acc__trigger');
+  if (!t) return;
+  t.setAttribute('aria-expanded', t.getAttribute('aria-expanded') === 'true' ? 'false' : 'true');
+});
+
 loadCollections();
 </script>
-</body></html>
+</body>
+</html>
