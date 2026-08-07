@@ -36,6 +36,37 @@ def test_query_happy_path(monkeypatch):
     assert r.json()["citations"] == [1]
 
 
+def test_missing_credentials_answer_with_503_not_500(monkeypatch):
+    """An unconfigured server should say so, not return "Internal Server Error".
+
+    A missing API key raises a plain RuntimeError several layers below the
+    request handler. Without translation it becomes a 500, which describes a
+    broken server rather than an unconfigured one, and sends whoever hit it to
+    read a traceback to learn something the exception message already said.
+    """
+    def boom(*_a, **_k):
+        raise RuntimeError("OPENAI_API_KEY not set, copy .env.example to .env.")
+
+    monkeypatch.setattr(api, "answer_query", boom)
+    r = client.post("/query", json={"question": "hi", "collection": "c"})
+    assert r.status_code == 503
+    assert "OPENAI_API_KEY" in r.json()["detail"]
+
+
+def test_the_page_styles_itself_from_the_vendored_collection():
+    """The UI is built on mk-ui, so the stylesheet has to actually be served.
+
+    The page links /mk-ui.css. If that route regresses the page still returns
+    200 and still renders, just entirely unstyled, so nothing else here would
+    catch it.
+    """
+    assert 'href="/mk-ui.css"' in client.get("/").text
+    r = client.get("/mk-ui.css")
+    assert r.status_code == 200
+    assert r.headers["content-type"].startswith("text/css")
+    assert "--mk-accent" in r.text
+
+
 def test_index_missing_file_returns_404():
     r = client.post("/index", json={"path": "/no/such/file.pdf", "collection": "c"})
     assert r.status_code == 404

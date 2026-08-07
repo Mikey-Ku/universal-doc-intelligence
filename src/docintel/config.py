@@ -10,7 +10,13 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 
 
 class Settings(BaseSettings):
-    model_config = SettingsConfigDict(env_file=".env", extra="ignore")
+    # Anchored to the repository rather than the working directory. A bare
+    # ".env" resolves against wherever the process was started, so launching
+    # the API from a parent directory silently loaded no secrets at all and
+    # then failed several layers down with an opaque 500 at query time. Every
+    # path below was already derived from REPO_ROOT; this makes the file that
+    # supplies the keys behave the same way.
+    model_config = SettingsConfigDict(env_file=REPO_ROOT / ".env", extra="ignore")
 
     openai_api_key: str = ""
     cohere_api_key: str = ""
