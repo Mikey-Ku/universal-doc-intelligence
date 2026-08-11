@@ -29,7 +29,7 @@ from docintel.config import settings
 from docintel.generate import generate_answer_with_usage, generate_baseline_with_usage
 from docintel.pipeline import index_document
 from docintel.retrievers import build_retriever
-from docintel.store import collection_count
+from docintel.store import collection_count, describe
 
 EVAL_DIR = Path(__file__).resolve().parent
 sys.path.insert(0, str(EVAL_DIR))
@@ -133,8 +133,14 @@ def index_collection(doc: dict, cfg: RunConfig) -> str:
 
 def ensure_indexed(doc: dict, cfg: RunConfig, reindex: bool = False) -> tuple[int, str]:
     collection = index_collection(doc, cfg)
+    # A suffixed collection exists only because the sweep asked for a chunking
+    # other than the default, which is exactly what makes it an experiment index.
+    is_experiment = collection != doc["collection"]
     existing = collection_count(collection)
     if existing and not reindex:
+        # Cheap and idempotent, so it also backfills collections built before
+        # they recorded what they hold.
+        describe(collection, title=doc["title"], experiment=is_experiment)
         return existing, collection
     path = REPO_ROOT / doc["local_path"]
     if not path.exists():
@@ -142,6 +148,7 @@ def ensure_indexed(doc: dict, cfg: RunConfig, reindex: bool = False) -> tuple[in
     n = index_document(
         str(path), collection=collection,
         chunk_tokens=cfg.chunk_tokens, overlap_tokens=cfg.overlap_tokens,
+        title=doc["title"], experiment=is_experiment,
     )
     return n, collection
 

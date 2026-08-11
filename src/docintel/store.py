@@ -24,6 +24,32 @@ def collection_count(name: str | None = None) -> int:
     return _collection(name).count()
 
 
+def describe(
+    name: str | None = None,
+    title: str | None = None,
+    experiment: bool | None = None,
+) -> None:
+    """Record what a collection holds, without touching its vectors.
+
+    An index knows which document it was built from; the UI should not have to
+    guess that from a collection name. ``title`` is the human name to show, and
+    ``experiment`` marks an index built to be measured rather than queried (the
+    chunk-size sweep builds several per document).
+
+    Chroma stores its own configuration (``hnsw:space`` and friends) in the same
+    metadata mapping, and rejects a modify that passes those keys back, reading
+    it as an attempt to change the distance function of an existing collection.
+    So the merge deliberately carries forward only non-``hnsw:`` keys.
+    """
+    col = _collection(name)
+    meta = {k: v for k, v in (col.metadata or {}).items() if not k.startswith("hnsw:")}
+    if title is not None:
+        meta["title"] = title
+    if experiment is not None:
+        meta["experiment"] = experiment
+    col.modify(metadata=meta)
+
+
 def upsert(
     chunks: list[Chunk],
     vectors: list[list[float]],
@@ -49,9 +75,24 @@ def upsert(
 
 
 def list_collections() -> list[dict]:
-    """List available collections with their vector counts (for the API/UI)."""
+    """List available collections with their counts and what they hold.
+
+    Reports ``title`` and ``experiment`` from each collection's metadata (see
+    ``describe``) so a caller can tell a document a person would ask about from
+    an index built only to be measured. The listing stays complete and the
+    caller decides what to show.
+    """
     client = chromadb.PersistentClient(path=str(settings.chroma_dir))
-    return [{"name": c.name, "count": c.count()} for c in client.list_collections()]
+    out = []
+    for c in client.list_collections():
+        meta = c.metadata or {}
+        out.append({
+            "name": c.name,
+            "count": c.count(),
+            "title": meta.get("title", ""),
+            "experiment": bool(meta.get("experiment", False)),
+        })
+    return out
 
 
 def all_chunks(collection: str | None = None) -> tuple[list[str], list[dict]]:

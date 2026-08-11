@@ -29,6 +29,10 @@ This file tracks product capabilities, not a time-based schedule.
 - [x] lightweight span tracing for the query path (`tracing.py`)
 - [x] chunk-size ablation (`evals/chunk_sweep.py`) — evidence for the chunking decision
 - [x] HTML ingestion so SEC EDGAR `.htm` filings are usable end-to-end (`ingest.load_document`)
+- [x] section anchoring for unpaginated HTML — each synthetic page carries the
+      `Item` heading it falls under, surfaced with every retrieved passage
+- [x] collections record what they hold (`store.describe`), so the query UI offers
+      documents by title and hides indexes built only for the chunk-size sweep
 - [x] live SEC filing in the corpus — GitLab FY2026 10-K fetched by the collector, HTML-ingested, evaluated
 - [x] service-layer tests (FastAPI TestClient, service, tracing)
 
@@ -46,7 +50,9 @@ This file tracks product capabilities, not a time-based schedule.
 - [ ] fill the judge κ labels (owner: Michael) — template ready at `evals/human_labels.template.jsonl`
 - [ ] chunking decision, informed by the chunk sweep (owner: Michael)
 - [ ] expand each document's eval question set to the full published size (owner: Michael)
-- [ ] section-anchored citations for HTML sources (fixes low HTML citation accuracy)
+- [ ] surface the section anchor in the cited answer itself, not only in the
+      retrieved passages, so an HTML citation reads "Item 7" rather than a
+      synthetic page number
 - [ ] export traces to a real backend (Phoenix / OpenTelemetry)
 
 ## Component Inventory

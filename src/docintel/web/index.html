@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Universal Document Intelligence</title>
+<!-- Inline so the page needs no second request and no binary asset in the repo. -->
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%230f7d54'/><g stroke='%23fff' stroke-width='2.5' stroke-linecap='round'><path d='M9 11h14'/><path d='M9 16h14'/><path d='M9 21h8'/></g></svg>">
 
 <!--
   Styling comes from mk-ui, Michael's own element collection, vendored at
@@ -137,7 +139,10 @@ const esc = (s) => String(s).replace(/[&<>]/g, (c) => ({'&':'&amp;','<':'&lt;','
 async function loadCollections() {
   try {
     const cols = await (await fetch('/collections')).json();
-    const indexed = cols.filter((c) => c.count > 0);
+    // The chunk-size sweep leaves an index per chunking behind, and those are
+    // measurements, not documents anyone means to ask a question of. They are
+    // marked at index time so this does not have to read collection names.
+    const indexed = cols.filter((c) => c.count > 0 && !c.experiment);
     if (!indexed.length) {
       $('#out').innerHTML = `<div class="mk-alert mk-alert--warn disclosure">
         Nothing is indexed yet. Index a document first, for example
@@ -147,7 +152,7 @@ async function loadCollections() {
       return;
     }
     $('#collection').innerHTML = indexed
-      .map((c) => `<option value="${esc(c.name)}">${esc(c.name)} (${c.count} chunks)</option>`)
+      .map((c) => `<option value="${esc(c.name)}">${esc(c.title || c.name)} (${c.count} chunks)</option>`)
       .join('');
   } catch (e) {
     $('#out').innerHTML = `<div class="mk-alert mk-alert--danger disclosure">Could not load documents: ${esc(e)}</div>`;

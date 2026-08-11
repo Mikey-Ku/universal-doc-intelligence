@@ -12,6 +12,7 @@ CLI:
 from __future__ import annotations
 
 import argparse
+from pathlib import Path
 
 import structlog
 
@@ -20,7 +21,7 @@ from .embed import embed_texts
 from .generate import generate_answer
 from .ingest import load_document
 from .retrieve import retrieve
-from .store import upsert
+from .store import describe, upsert
 
 log = structlog.get_logger()
 
@@ -30,6 +31,8 @@ def index_document(
     collection: str | None = None,
     chunk_tokens: int = DEFAULT_CHUNK_TOKENS,
     overlap_tokens: int = DEFAULT_OVERLAP_TOKENS,
+    title: str | None = None,
+    experiment: bool = False,
 ) -> int:
     """Run ingest -> chunk -> embed -> store. Returns the number of chunks indexed.
 
@@ -37,6 +40,10 @@ def index_document(
     indexed and evaluated in isolation. ``chunk_tokens`` / ``overlap_tokens`` let
     the chunk-size ablation index the same document under different chunkings.
     Accepts PDF or HTML sources (see ``ingest.load_document``).
+
+    ``title`` is the human name for the document, recorded on the collection so
+    the UI can offer "Apple Inc. FY2023 Form 10-K" rather than a collection name.
+    ``experiment`` marks an index built to be measured rather than queried.
     """
     pages = load_document(path)
     log.info("ingested", path=path, pages=len(pages))
@@ -45,6 +52,7 @@ def index_document(
     vectors = embed_texts([c.text for c in chunks])
     log.info("embedded", vectors=len(vectors))
     upsert(chunks, vectors, collection=collection)
+    describe(collection, title=title or Path(path).stem, experiment=experiment)
     log.info("stored", collection_size=len(chunks))
     return len(chunks)
 
