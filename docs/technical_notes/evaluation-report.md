@@ -228,10 +228,64 @@ Measuring is only half of it; the numbers also have to be *trustworthy*.
 - **Chunking is fixed** at 512/64 page-split windows; the chunk sweep provides the
   evidence but the choice is Michael's.
 
-## 8. Reproduce
+## 8. Swapping the generator: IBM Granite 3.3 8B vs gpt-4o-mini
+
+Run 2026-08-15. The generation provider is now a setting rather than a hard-wired
+client, so an open-weight model served locally by Ollama goes through this harness
+with nothing else changed. Retrieval, chunking, prompt, temperature and the judge
+are identical on both sides, and the judge stays on `gpt-4o-mini` regardless of
+which model is being graded. Same `dataset_sha` (`6301e3f2dcee`) and `corpus_sha`
+(`74d172c6f2e7`) on both runs, so only the generator moved.
+
+| metric | granite3.3:8b (local) | gpt-4o-mini | delta |
+|---|---|---|---|
+| answer accuracy | 92.9% [85.7, 98.6] | 94.3% | -1.4 |
+| no-retrieval baseline | 30.0% | 38.6% | -8.6 |
+| **retrieval lift** | **+62.9 pts** | +55.7 pts | **+7.2** |
+| retrieval hit rate | 87.1% | 87.1% | 0 |
+| citations pointing to a page actually shown | 95.0% | 100% | -5 |
+| citation accuracy vs gold key | 45.2% | 61.3% | -16.1 |
+| hallucination on unanswerable probes | 0.0% | 0.0% | 0 |
+| faithfulness | 1.00 | 0.971 | +0.03 |
+| avg latency | 9.35 s | 1.26 s | +8.1 |
+
+**The accuracy difference is not claimable.** 1.4 points sits inside this
+harness's own run-to-run variation: the identical gpt-4o-mini configuration has
+produced 94.3% and 95.7% on different runs, with no-retrieval baselines of 38.6%,
+40.0% and 42.9% on byte-identical data. The confidence intervals overlap heavily.
+The honest reading is that a local 8B open-weight model answered this corpus about
+as well as the hosted model, not that it lost.
+
+**The difference that is real is citation.** 95.0% of Granite's citations pointed
+to a page it was actually shown, against 100% for gpt-4o-mini. That 5% is the
+failure mode this metric exists to catch, because it needs no answer key and it
+detects fabrication rather than disagreement with a gold list. It is the number
+that would decide the choice in a deployment, not the accuracy figure.
+
+**Retrieval mattered more to the smaller model.** Granite's no-retrieval baseline
+was 8.6 points worse, so the same retrieval bought it 62.9 points against 55.7.
+A model that knows less from memory gains more from being handed the document,
+which is an argument for the retrieval pipeline rather than against the model.
+
+**Two caveats.** Latency compares a laptop to a hosted API and is not an
+infrastructure comparison. Cost is not reported: `_cost()` returns 0.0 for models
+absent from `PRICING`, so the near-zero figure for Granite is an artifact of the
+price table, not a measured saving.
+
+**Run-to-run variance is now a known property of this harness**, and it was found
+while setting this comparison up. Determinism was previously verified at the level
+of a single question repeated three times. Across the full 35-question set the
+aggregate moves by a few points between runs on identical inputs, which is the
+number any future comparison has to clear before it means anything.
+
+## 9. Reproduce
 
 ```bash
 uv run python evals/run_eval.py --strategy hybrid --faithfulness   # single config
+
+# same harness against a local open-weight model (needs `ollama serve`)
+GENERATION_PROVIDER=ollama GENERATION_MODEL=granite3.3:8b \
+  uv run python evals/run_eval.py --strategy hybrid --faithfulness
 uv run python evals/sweep.py                                        # ablation ladder
 uv run python evals/report_html.py                                 # HTML report
 uv run uvicorn docintel.api:app --reload                           # service + UI

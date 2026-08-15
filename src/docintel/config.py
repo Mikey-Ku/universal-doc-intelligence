@@ -27,6 +27,15 @@ class Settings(BaseSettings):
     embedding_model: str = "text-embedding-3-large"
     judge_model: str = "gpt-4o-mini"  # LLM-as-judge for the eval harness
 
+    # Which server answers the generation call. "openai" is the default and the
+    # provider every published number was measured on. "ollama" points the same
+    # OpenAI-compatible request at a local server, which is how an open-weight
+    # model is put through this harness without changing the prompt, the
+    # temperature, the retrieval, or the judge. Only the generator moves, so a
+    # difference in the result is attributable to the generator.
+    generation_provider: str = "openai"  # "openai" | "ollama"
+    ollama_base_url: str = "http://localhost:11434/v1"
+
     # paths
     raw_dir: Path = REPO_ROOT / "data" / "raw"
     processed_dir: Path = REPO_ROOT / "data" / "processed"

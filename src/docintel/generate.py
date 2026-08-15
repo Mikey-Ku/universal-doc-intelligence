@@ -11,6 +11,7 @@ from openai import OpenAI
 from .config import settings
 
 _client: OpenAI | None = None
+_client_provider: str | None = None
 
 SYSTEM_PROMPT = (
     "You are a document-analysis assistant. Answer the user's question using ONLY "
@@ -21,11 +22,28 @@ SYSTEM_PROMPT = (
 
 
 def _get_client() -> OpenAI:
-    global _client
-    if _client is None:
-        if not settings.openai_api_key:
-            raise RuntimeError("OPENAI_API_KEY not set — copy .env.example to .env.")
-        _client = OpenAI(api_key=settings.openai_api_key)
+    """Return the chat client for the configured generation provider.
+
+    Ollama serves the OpenAI chat-completions API, so a local open-weight model
+    is a base-URL change rather than a second code path. Keeping one code path
+    is the point: a comparison between two generators only means something if
+    the prompt, the temperature, and the response parsing are identical on both
+    sides, and the easiest way to guarantee that is for there to be one of each.
+
+    The cached client is keyed on the provider so switching providers inside a
+    single process rebuilds it instead of silently reusing the previous one.
+    """
+    global _client, _client_provider
+    if _client is None or _client_provider != settings.generation_provider:
+        if settings.generation_provider == "ollama":
+            # Local server, no credential involved. The SDK still requires the
+            # argument, so it gets a placeholder rather than a real secret.
+            _client = OpenAI(base_url=settings.ollama_base_url, api_key="ollama")
+        else:
+            if not settings.openai_api_key:
+                raise RuntimeError("OPENAI_API_KEY not set — copy .env.example to .env.")
+            _client = OpenAI(api_key=settings.openai_api_key)
+        _client_provider = settings.generation_provider
     return _client
 
 
