@@ -15,7 +15,6 @@ from __future__ import annotations
 
 import hashlib
 import math
-import re
 import subprocess
 import sys
 import time
@@ -26,7 +25,11 @@ import tiktoken
 
 from docintel.chunk import DEFAULT_CHUNK_TOKENS, DEFAULT_OVERLAP_TOKENS
 from docintel.config import settings
-from docintel.generate import generate_answer_with_usage, generate_baseline_with_usage
+from docintel.generate import (
+    generate_answer_with_usage,
+    generate_baseline_with_usage,
+    parse_citations,
+)
 from docintel.pipeline import index_document
 from docintel.retrievers import build_retriever
 from docintel.store import collection_count, describe
@@ -41,7 +44,6 @@ DATASET = EVAL_DIR / "dataset.jsonl"
 RESULTS_DIR = EVAL_DIR / "results"
 REPO_ROOT = EVAL_DIR.parent
 _ENCODER = tiktoken.get_encoding("cl100k_base")
-_CITE = re.compile(r"\[p\.?\s*(\d+)\]")
 
 PRICING = {
     "gpt-4o-mini": {"input": 0.15, "output": 0.60},
@@ -175,7 +177,8 @@ def retrieval_metrics(gold: list[int], retrieved: list[int]) -> dict | None:
 
 
 def cited_pages(answer: str) -> list[int]:
-    return [int(m) for m in _CITE.findall(answer)]
+    # Same parser the service uses, so the UI and the eval agree on what was cited.
+    return parse_citations(answer)
 
 
 # --- per-item evaluation ----------------------------------------------------

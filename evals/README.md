@@ -43,16 +43,16 @@ One JSON object per line:
  "gold_pages": [31, 25], "category": "financials", "answerable": true}
 ```
 
-- `gold_pages` — pages that genuinely contain the answer; retrieval scores a hit
+- `gold_pages`: pages that genuinely contain the answer; retrieval scores a hit
   if any appears in the top-k. Every value in the seed set was verified against
   the extracted page text, not recalled from memory.
-- `answerable: false` — no gold page; the question exists to test that the system
+- `answerable: false`: no gold page; the question exists to test that the system
   declines instead of fabricating.
 
 ### Ownership / scope
 
-The 12 questions here are a **verified seed set** to prove the harness end-to-end.
-The evaluation question set is owned and expanded by Michael — grow this file to
+The 35 questions here are a **verified seed set** to prove the harness end-to-end.
+The evaluation question set is owned and expanded by Michael. Grow this file to
 the full set before any headline accuracy number is published, and keep every
 `expected_answer` / `gold_pages` checked against the source document.
 

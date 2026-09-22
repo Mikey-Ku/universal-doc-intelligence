@@ -1,7 +1,7 @@
 # Universal Document Intelligence Platform
 
 A configurable **RAG** system for asking grounded, page-cited questions over long
-documents — built **evaluation-first**: retrieval quality, answer grounding, latency,
+documents, built **evaluation-first**: retrieval quality, answer grounding, latency,
 and cost are measured before any claim is made.
 
 It ingests PDFs or HTML, chunks and embeds the text, stores it in a local vector
@@ -16,34 +16,36 @@ for the measured results.
 
 ## What works today
 
-- **Ingestion** — PDF (native pages) and HTML (SEC `.htm`, synthetic pages)
-- **Chunking** — token windows with configurable size / overlap
-- **Retrieval strategies** — dense, BM25, hybrid (Reciprocal Rank Fusion), optional rerank
-- **Generation** — OpenAI answers with inline `[p.N]` citations, grounded to context
-- **Evaluation harness** — multi-document corpus, retrieval IR metrics (recall@k, MRR,
+- **Ingestion**: PDF (native pages) and HTML (SEC `.htm`, synthetic pages)
+- **Chunking**: token windows with configurable size / overlap
+- **Retrieval strategies**: dense, BM25, hybrid (Reciprocal Rank Fusion), optional rerank
+- **Generation**: OpenAI answers with inline `[p.N]` citations, grounded to context
+- **Evaluation harness**: multi-document corpus, retrieval IR metrics (recall@k, MRR,
   nDCG), answer accuracy vs a no-retrieval baseline, citation accuracy, faithfulness,
   hallucination rate, latency, and measured cost
-- **Ablation engine** — sweep retrieval strategies and chunk sizes; leaderboards + HTML report
-- **Service** — FastAPI `/query` `/index` `/collections` + a chat UI with cited-page
+- **Ablation engine**: sweep retrieval strategies and chunk sizes; leaderboards + HTML report
+- **Service**: FastAPI `/query` `/index` `/collections` + a chat UI with cited-page
   highlighting and a live span trace
-- **Observability** — lightweight span tracing on the query path
-- **Rigor** — bootstrap 95% CIs + paired significance tests, temperature-0 determinism,
+- **Observability**: lightweight span tracing on the query path
+- **Rigor**: bootstrap 95% CIs + paired significance tests, temperature 0,
   git+data run provenance, a **CI regression gate** (fails the build on quality drops),
-  judge validation (Cohen's κ), and prompt-injection robustness probes
-- **Tests + lint** — 44 passing tests, Ruff clean
+  judge-validation tooling (Cohen's κ; the human labels are not collected yet), and
+  prompt-injection robustness probes
+- **Tests + lint**: 64 passing tests, Ruff clean
 
 ### Measured headline (see the report for full detail)
 
-Four-document corpus — Apple 10-K, the RAG paper, the Bitcoin whitepaper, and a
+Four-document corpus: Apple 10-K, the RAG paper, the Bitcoin whitepaper, and a
 **live SEC EDGAR filing** (GitLab's FY2026 10-K, fetched by the collector and
-ingested as HTML). Under hybrid retrieval: **94.3% answer accuracy** vs a 40.0%
-no-retrieval baseline (**+54.3 pts**), 0.97 faithfulness, **0% hallucination** on
-unanswerable probes, **100% of citations point to a page the model was actually
-shown**, at ~$0.0004/query.
+ingested as HTML). Under hybrid retrieval: **94.3% answer accuracy** vs a 38.6%
+no-retrieval baseline (**+55.7 pts**), 0.97 faithfulness, all 4 unanswerable
+questions declined, and **every cited page is one the model was actually shown**,
+at ~$0.0004/query. These come from `evals/results/latest.json` (commit `f52478f`),
+the run the CI gate reads.
 
 Reported honestly: at N=35 the +7.1pt gain of hybrid over dense is **not
 statistically significant** (p≈0.19), so the question set has to grow before that
-gap can be claimed. Seed question sets, not a published benchmark — see the
+gap can be claimed. Seed question sets, not a published benchmark; see the
 report's limitations.
 
 ## Stack

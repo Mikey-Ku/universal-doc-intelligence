@@ -6,6 +6,8 @@ numbers used), which makes answer quality measurable in an evaluation harness.
 
 from __future__ import annotations
 
+import re
+
 from openai import OpenAI
 
 from .config import settings
@@ -98,6 +100,43 @@ def generate_answer(question: str, chunks: list[dict]) -> str:
     """Produce a grounded, cited answer from the retrieved context."""
     answer, _usage = generate_answer_with_usage(question, chunks)
     return answer
+
+
+# The prompt asks for ``[p.<n>]``, but models do not all follow it to the letter.
+# Granite 3.3 8B copied the placeholder brackets (``[p.<1>, p.<38>]``) and listed
+# several pages in one group (``[p.23, p.38]``, ``[p.<16> and p.<17>]``). A parser
+# that only accepted ``[p.12]`` read those answers as uncited, which hid five of
+# the six times Granite cited a page it had never been shown.
+_CITATION_GROUP = re.compile(r"[\[(]([^\[\]()]*)[\])]")
+_FIRST_PAGE = re.compile(r"\b(?:pp?|pages?)\.?\s*<?\s*(\d+)\s*>?", re.I)
+_NEXT_PAGE = re.compile(r"\s*(,|and|&|to|-|–)\s*<?\s*(\d+)\s*>?", re.I)
+_MAX_RANGE = 10  # "pp. 12-14" expands; a wider span is more likely a typo than a citation
+
+
+def parse_citations(answer: str) -> list[int]:
+    """Page numbers the answer cites, in order, repeats kept.
+
+    Reads bracketed or parenthesised groups that start with a page marker
+    (``p.``, ``pp.``, ``page``), then any pages listed after it in the same group.
+    A number is only taken when a page marker or a list separator comes right
+    before it, so ``[p.94, Item 7]`` cites page 94 and not page 7, and a bare
+    ``[1]`` is not treated as a page at all.
+    """
+    pages: list[int] = []
+    for group in _CITATION_GROUP.findall(answer):
+        pos = 0
+        while first := _FIRST_PAGE.search(group, pos):
+            pages.append(int(first.group(1)))
+            pos = first.end()
+            while more := _NEXT_PAGE.match(group, pos):
+                sep, page = more.group(1).lower(), int(more.group(2))
+                start = pages[-1]
+                if sep in {"-", "–", "to"} and 0 < page - start <= _MAX_RANGE:
+                    pages.extend(range(start + 1, page + 1))
+                else:
+                    pages.append(page)
+                pos = more.end()
+    return pages
 
 
 BASELINE_SYSTEM = (

@@ -38,12 +38,12 @@ This file tracks product capabilities, not a time-based schedule.
 
 ### Rigor package
 - [x] statistical honesty — bootstrap 95% CIs on metrics + paired significance test (`evals/stats.py`)
-- [x] determinism — temperature 0 for generation + judging; verified stable across runs
+- [x] temperature 0 for generation + judging (retrieval is deterministic; hosted generation still varies in wording between runs)
 - [x] reproducibility — every run stamped with git SHA + dataset/corpus hashes (`provenance`)
 - [x] CI quality gate — `evals/regression_gate.py` + `thresholds.json` + GitHub Actions (`.github/workflows/eval-gate.yml`)
 - [x] judge validation tooling — Cohen's κ vs human labels (`evals/judge_validation.py`)
 - [x] adversarial robustness — prompt-injection + determinism probes (`evals/robustness.py`)
-- [x] 44 unit tests, Ruff clean
+- [x] 64 unit tests, Ruff clean
 
 ## Next Product Capabilities
 

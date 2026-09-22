@@ -1,8 +1,8 @@
-# Evaluation Report — Multi-Document RAG, with Ablation
+# Evaluation Report: Multi-Document RAG, with Ablation
 
 *Technical methodology + measured results. Every number here comes from a run of
 the harness in `evals/`; nothing is asserted. A public-facing blog write-up in
-Michael's voice is a separate deliverable — this note is the factual source it
+Michael's voice is a separate deliverable; this note is the factual source it
 draws from.*
 
 Models: generation `gpt-4o-mini` · embedding `text-embedding-3-large` · judge
@@ -15,8 +15,8 @@ context reach the model?) and **generation** (given the context, did it answer
 correctly and stay grounded?). A single accuracy number hides which stage broke.
 So the harness measures them separately, runs every question through a
 **no-retrieval baseline** (the same model answering from memory) to make the
-*lift* from retrieval explicit, and — new in this iteration — **sweeps retrieval
-strategies** so improvements are chosen by measurement, not intuition.
+*lift* from retrieval explicit, and **sweeps retrieval strategies** so
+improvements are chosen by measurement, not intuition.
 
 Metrics per question: retrieval **hit rate, recall@k, precision@k, MRR, nDCG@k**;
 answer **accuracy** (LLM-judge, RAG vs baseline); **citation accuracy** (does the
@@ -39,56 +39,60 @@ isolated vector collection**:
 35 verified questions (answers + gold pages checked against the extracted text),
 including 4 unanswerable grounding probes. \*The GitLab filing is an unpaginated
 inline-XBRL `.htm` pulled live from SEC EDGAR by `docintel.sources.sec` and split
-into synthetic pages — it exercises the full collector → HTML-ingest → eval path
+into synthetic pages. It exercises the full collector → HTML-ingest → eval path
 on a real document.
 
-## 3. The ablation — making it better, measured
+## 3. The ablation: making it better, measured
 
 Same corpus, same questions; only the retrieval strategy changes. Each rung adds
-one idea on top of the last.
+one idea on top of the last. Numbers are from sweep `20260724T230232Z`, the one in
+`evals/results/leaderboard.md`. (An earlier version of this table quoted a
+previous sweep, which is why it disagreed with the leaderboard.)
 
 | Config | Retr hit% | Recall@k | MRR | nDCG@k | RAG acc% | Cite% | Latency |
 |---|---|---|---|---|---|---|---|
-| dense (original) | 77.4 | 0.723 | 0.653 | 0.672 | 88.6 | 67.7 | 1.65s |
-| bm25 | 64.5 | 0.508 | 0.462 | 0.501 | 85.7 | 41.9 | 1.19s |
-| **hybrid (RRF)** | 87.1 | 0.790 | 0.647 | 0.687 | 94.3 | 61.3 | **1.32s** |
-| **hybrid + rerank** | **90.3** | **0.855** | **0.760** | **0.773** | **95.7** | **80.6** | 2.72s |
+| dense (original) | 77.4 | 0.723 | 0.653 | 0.672 | 87.1 | 64.5 | 1.23s |
+| bm25 | 64.5 | 0.508 | 0.462 | 0.501 | 87.1 | 45.2 | 0.92s |
+| **hybrid (RRF)** | 87.1 | 0.790 | 0.647 | 0.687 | **94.3** | 61.3 | 1.24s |
+| **hybrid + rerank** | **93.5** | **0.855** | **0.776** | **0.795** | **94.3** | **83.9** | 2.34s |
 
 Per-document RAG accuracy across configs:
 
 | Config | apple-10k | rag-paper | bitcoin | gitlab-10k |
 |---|---|---|---|---|
-| dense | 90.9 | 62.5 | 100.0 | 100.0 |
-| bm25 | 90.9 | 81.2 | 93.8 | 75.0 |
+| dense | 90.9 | 62.5 | 93.8 | 100.0 |
+| bm25 | 90.9 | 87.5 | 93.8 | 75.0 |
 | hybrid | 100.0 | 87.5 | 93.8 | 93.8 |
-| **hybrid+rerank** | **100.0** | **87.5** | 93.8 | **100.0** |
+| hybrid+rerank | 100.0 | 81.2 | 93.8 | 100.0 |
 
-*(On the earlier 3-PDF corpus, hybrid alone was the winner and rerank slightly
-hurt. Adding the harder live HTML filing flipped that — see below. This is why the
-ablation is a standing tool, not a one-time result.)*
+None of the answer-accuracy differences in this table is statistically
+significant at 35 questions: hybrid against dense is +7.1 points with p = 0.19,
+and hybrid + rerank against dense is also +7.1 with p = 0.17 (paired bootstrap).
+The retrieval-level differences are larger and more consistent than the
+answer-level ones.
 
 ### What the ablation says
 
-- **Both hybrid variants crush dense and BM25 alone.** BM25 alone is a trap —
-  best latency but it collapses on retrieval hit (64.5%) and citation (41.9%)
-  because it only catches exact-term questions. Dense alone misses the short
-  needles ("21M documents", "MIPS") buried in prose. Fusing them with **Reciprocal
+- **Both hybrid variants retrieve better than dense or BM25 alone.** BM25 alone
+  has the best latency but the worst retrieval hit rate (64.5%) and citation
+  accuracy (45.2%), because it only catches exact-term questions. Dense alone
+  misses the short needles ("21M documents", "MIPS") buried in prose. Fusing them with **Reciprocal
   Rank Fusion** (which combines *ranks*, so cosine and BM25 scores never need
   normalising) gets the wins of both.
-- **Reranking now earns its cost — because the corpus got harder.** On the 3-PDF
-  corpus rerank was a slight net negative; adding the messy live HTML filing
-  flipped it: rerank takes answer accuracy 94.3→**95.7%**, ranking MRR 0.65→0.76,
-  and — most striking — **citation accuracy 61→81%**, largely by cleaning up the
-  GitLab HTML doc (93.8→100%). The cost is latency roughly doubling (1.3→2.7s).
-- **The honest recommendation is a choice, not a single winner:** **hybrid** is the
-  cost-effective default (94.3% at 1.3s); **hybrid+rerank** is the quality-max
-  option (95.7% at 2.7s) and the one to use when citation precision matters or the
-  documents are messy.
+- **Reranking ties on answer accuracy and buys better sources.** Hybrid + rerank
+  scores the same 94.3% as hybrid, but raises retrieval hit rate from 87.1% to
+  93.5%, MRR from 0.65 to 0.78, and gold-page citation accuracy from 61% to 84%.
+  The cost is roughly double the latency (1.2 s to 2.3 s).
+- **The recommendation is a choice, not a single winner:** **hybrid** is the
+  cheaper default; **hybrid + rerank** is the one to use when the quality of the
+  cited source matters more than latency.
 
-### Chunk size — a real trade-off, not a winner
+### Chunk size: a real trade-off, not a winner
 
 Holding retrieval at hybrid and varying chunk size (evidence for the chunking
-decision, which is an owner call):
+decision, which is an owner call). This sweep ran on the three PDF documents,
+before the GitLab filing joined the corpus, so it is not directly comparable to
+the tables above:
 
 | Chunking | Retr hit% | Recall@k | nDCG@k | RAG acc% | Cite% | Latency |
 |---|---|---|---|---|---|---|
@@ -96,31 +100,34 @@ decision, which is an owner call):
 | 512 / 64 | 91.7 | 0.833 | 0.713 | 92.6 | **79.2** | 1.38s |
 | 1024 / 128 | 91.7 | 0.833 | **0.754** | **96.3** | 66.7 | 1.45s |
 
-Retrieval hit rate is **flat** across chunk sizes — hybrid finds the right page
+Retrieval hit rate is **flat** across chunk sizes: hybrid finds the right page
 regardless. The trade-off is downstream: **larger chunks (1024) give the best
 answer accuracy** (more context per hit; the prose-heavy RAG paper climbs to
 93.8%), while **smaller/medium chunks (512) give the best citation precision**
 (a chunk maps to one page more cleanly; 1024-token chunks span more and cite less
-precisely). There is no dominant setting — the right choice depends on whether
-answer accuracy or citation precision matters more for the use case.
+precisely). There is no dominant setting. The right choice depends on whether
+answer accuracy or citation precision matters more for the use case, and with 27
+questions none of these differences is significant.
 
-## 4. Baseline comparison — where retrieval actually earns its keep
+## 4. Baseline comparison: where retrieval earns its keep
 
-Under the winning hybrid config, corpus answer accuracy is **95.7%** vs a
-no-retrieval baseline of **42.9%** (**+52.8 pts**), faithfulness **0.971**,
-hallucination rate **0%**. The lift is wildly uneven by document, and that
-unevenness is the real insight:
+In the current hybrid run (`f52478f`, the file the CI gate reads), corpus answer
+accuracy is **94.3%** against a no-retrieval baseline of **38.6%** (**+55.7
+pts**), with faithfulness **0.971** and no hallucinated answer on the 4
+unanswerable questions. The lift is uneven by document:
 
-- **Apple 10-K**: baseline ~18% — the model does not have FY2023 figures in its
-  weights — so retrieval is doing essentially all the work.
-- **RAG paper / Bitcoin whitepaper**: baseline 50–69% — famous documents the model
-  partly memorised in pretraining, so retrieval adds less.
-- **GitLab FY2026 10-K**: RAG **93.8%** vs baseline ~44% — a *recent* filing whose
-  specific figures ($955.2M revenue, 2,580 team members) the model cannot have
-  memorised, so retrieval does the work. This is the clearest real-world case.
+- **Apple 10-K**: baseline 18.2%. The model does not hold FY2023 figures, so
+  retrieval does nearly all the work.
+- **RAG paper and Bitcoin whitepaper**: baselines 37.5% and 68.8%. These are
+  famous documents the model partly memorised in pretraining, so retrieval adds
+  less.
+- **GitLab FY2026 10-K**: RAG 93.8% against a 37.5% baseline. The filing is newer
+  than the model, so its specific figures ($955.2M revenue, 2,580 team members)
+  cannot have been memorised.
 
-**Retrieval's value concentrates on private, specific, or recent data** — exactly
-the enterprise use case — and is smaller for well-known public text.
+With 8 to 11 questions per document these per-document numbers are indicative
+only, but the pattern is the expected one: retrieval matters most for private,
+specific, or recent data, and least for well-known public text.
 
 ### Correction: the low HTML "citation accuracy" was a broken metric
 
@@ -129,7 +136,7 @@ was poor (~29% vs ~75% on PDFs) and blamed unpaginated HTML. **That conclusion w
 wrong, and the way it was found is worth recording.**
 
 Investigating the six "misses" showed the gold page had usually *been retrieved*
-and the answer was correct — the model had simply cited a different retrieved
+and the answer was correct. The model had simply cited a different retrieved
 page. Checking each cited page against the source document found that **all six
 genuinely contain the fact**. Example: total revenue ($955,224K) appears in both
 the Business overview (block 10) and MD&A (blocks 93–94); the gold list named
@@ -139,31 +146,33 @@ The metric was measuring **gold-set coverage, not citation fidelity**. In a
 148-block filing, facts repeat across sections, so a hand-listed gold page is a
 poor oracle.
 
-The fix was to correct the *measurement*, not to widen the gold lists — quietly
+The fix was to correct the *measurement*, not to widen the gold lists. Quietly
 broadening gold data until a number improves is how metrics stop meaning
 anything. Two citation metrics are now reported separately:
 
 - **`citation_accuracy_pct`** (gold-based): kept, but documented as a strict
-  **lower bound** — a citation can be correct yet not match the curated list.
+  **lower bound**, because a citation can be correct yet not match the curated list.
 - **`citation_supported_pct`** (new): is every cited page one the model was
-  actually shown? This catches *fabricated* page numbers, needs no gold curation,
-  and is the safety-relevant property.
+  actually shown? This catches *fabricated* page numbers and needs no gold
+  curation. It does not check that the cited page supports the claim, only that
+  the model saw it, so it is a necessary condition for a good citation rather
+  than a measure of one.
 
 **Section anchors** were also added while investigating this (`Item 1A. RISK
 FACTORS` etc., detected from the text stream since filings use styled spans, not
 heading tags). They make provenance human-meaningful in the API and UI and give
-the generator section context — but, measured honestly, they did **not** move
+the generator section context, but, measured honestly, they did **not** move
 answer accuracy or the citation metric. They are justified as provenance, not as
 a fix to a metric that turned out not to be broken in the first place.
 
 ## 5. Grounding held
 
-All three unanswerable probes were correctly declined under hybrid (hallucination
-rate **0%**). The sharpest case: asked to confirm Bitcoin's "21 million maximum
-supply" (a real fact, *not stated in the whitepaper*), the RAG system declined
-while the no-context baseline confidently asserted it — retrieval actively
-*suppressed* a plausible hallucination. Faithfulness (answer ⊆ retrieved context)
-averaged **0.981** across the corpus.
+All four unanswerable questions were correctly declined under hybrid. Four is too
+few to estimate a hallucination rate, so read this as four worked examples rather
+than a 0% figure. The sharpest case: asked to confirm Bitcoin's "21 million
+maximum supply" (a real fact that the whitepaper does not state), the RAG system
+declined while the no-context baseline confidently asserted it. Faithfulness
+(answer supported by the retrieved context) averaged **0.971** across the corpus.
 
 ## 6. The system now
 
@@ -182,7 +191,7 @@ The pipeline grew from a CLI into a small service, all measured by the same harn
 - **HTML ingestion** (`ingest.load_document`): PDFs keep native page numbers; HTML
   (SEC EDGAR `.htm`) is extracted and split into synthetic pages, so the SEC
   collector's filings are now usable end-to-end. HTML citations point to a text
-  block, not a printed page — an honest limitation of unpaginated sources.
+  block, not a printed page, which is a real limitation of unpaginated sources.
 
 ## 6b. How the numbers are kept honest (rigor)
 
@@ -190,11 +199,13 @@ Measuring is only half of it; the numbers also have to be *trustworthy*.
 
 - **Statistical honesty.** Every accuracy is reported with a bootstrap 95% CI, and
   configs are compared with a **paired bootstrap significance test** (`evals/stats.py`).
-  At N≈35 a 2-point gap is often not significant — the sweep now says so explicitly
-  rather than implying a winner that's within noise.
-- **Determinism.** Generation and judging run at **temperature 0**; the same query
-  returns the same answer across repeated runs (verified). Non-reproducible evals
-  aren't evals.
+  At N≈35 a 7-point gap is not significant, and the sweep says so explicitly
+  rather than implying a winner that is within noise.
+- **Determinism, partly.** Generation and judging run at **temperature 0**.
+  Retrieval is deterministic (identical pages on all 35 questions across runs),
+  but hosted generation is not byte-identical at temperature 0: between two runs
+  of the same pipeline, 6 of 35 RAG answers changed wording, though no verdict
+  changed. See section 8.
 - **Reproducibility / provenance.** Each run is stamped with the **git SHA** and
   **dataset/corpus content hashes**, so any number can be traced to exact code + data.
 - **Regression gate.** `evals/regression_gate.py` checks results against
@@ -205,19 +216,19 @@ Measuring is only half of it; the numbers also have to be *trustworthy*.
   text into retrieved passages and confirms the system treats context as data, not
   commands (**3/3 probes resisted**).
 - **Judge validation.** `evals/judge_validation.py` scores the LLM judge against a
-  human-labelled subset (Cohen's κ) with a confusion matrix — the grader itself is
-  audited, not trusted blindly.
+  human-labelled subset (Cohen's κ) with a confusion matrix. The tooling exists but
+  the human labels have not been collected, so the judge is **not yet validated**.
 
 ## 7. Limitations (stated plainly)
 
-- **Small seed sets** (8–11 Qs/doc) — enough to drive strategy decisions, not a
-  published benchmark. Headline numbers for public copy need the full
+- **Small seed sets** (8 to 11 questions per document): enough to drive strategy
+  decisions, not a published benchmark. Headline numbers for public copy need the full
   owner-authored question set through this same harness.
 - **Judge = generator family** (`gpt-4o-mini`). `judge_ensemble` supports a
   cross-model panel and `judge_validation.py` measures Cohen's κ against human
-  labels — but the human labels still need to be written (template is generated).
-- **Gold-page coverage**: `citation_accuracy_pct` is a strict lower bound — facts
-  repeat across pages, so correct citations can miss a curated gold list (see the
+  labels, but the human labels still need to be written (template is generated).
+- **Gold-page coverage**: `citation_accuracy_pct` is a strict lower bound, because
+  facts repeat across pages, so correct citations can miss a curated gold list (see the
   correction in §4). `citation_supported_pct` is the curation-free companion.
   Broadening the gold lists is an owner decision, deliberately not done here to
   avoid moving a metric by editing its answer key.
@@ -237,46 +248,66 @@ are identical on both sides, and the judge stays on `gpt-4o-mini` regardless of
 which model is being graded. Same `dataset_sha` (`6301e3f2dcee`) and `corpus_sha`
 (`74d172c6f2e7`) on both runs, so only the generator moved.
 
-| metric | granite3.3:8b (local) | gpt-4o-mini | delta |
+| metric | granite3.3:8b (local) | gpt-4o-mini | difference (paired) |
 |---|---|---|---|
-| answer accuracy | 92.9% [85.7, 98.6] | 94.3% | -1.4 |
-| no-retrieval baseline | 30.0% | 38.6% | -8.6 |
-| **retrieval lift** | **+62.9 pts** | +55.7 pts | **+7.2** |
+| answer accuracy | 92.9% [85.7, 98.6] | 94.3% [88.6, 98.6] | -1.4, 95% CI [-7.1, +2.9], p = 0.77 |
+| no-retrieval baseline | 30.0% | 38.6% | -8.6, p = 0.09 |
+| retrieval lift | +62.9 pts | +55.7 pts | +7.1, 95% CI [-4.3, +20.0], p = 0.31 |
 | retrieval hit rate | 87.1% | 87.1% | 0 |
-| citations pointing to a page actually shown | 95.0% | 100% | -5 |
-| citation accuracy vs gold key | 45.2% | 61.3% | -16.1 |
-| hallucination on unanswerable probes | 0.0% | 0.0% | 0 |
+| answers that cite any page | 29 of 35 | 31 of 35 | |
+| cited only pages it was shown | **79.3%** (23 of 29) | **100%** (31 of 31) | **-20.7** |
+| cited a gold page | 67.7% (21 of 31) | 61.3% (19 of 31) | +6.4 |
+| unanswerable questions declined | 4 of 4 | 4 of 4 | |
 | faithfulness | 1.00 | 0.971 | +0.03 |
 | avg latency | 9.35 s | 1.26 s | +8.1 |
 
-**The accuracy difference is not claimable.** 1.4 points sits inside this
-harness's own run-to-run variation: the identical gpt-4o-mini configuration has
-produced 94.3% and 95.7% on different runs, with no-retrieval baselines of 38.6%,
-40.0% and 42.9% on byte-identical data. The confidence intervals overlap heavily.
-The honest reading is that a local 8B open-weight model answered this corpus about
-as well as the hosted model, not that it lost.
+The two citation rows were re-scored on 2026-09-22 from the answers stored in the
+run files, after the parser fix described below. No model was re-run.
 
-**The difference that is real is citation.** 95.0% of Granite's citations pointed
-to a page it was actually shown, against 100% for gpt-4o-mini. That 5% is the
-failure mode this metric exists to catch, because it needs no answer key and it
-detects fabrication rather than disagreement with a gold list. It is the number
-that would decide the choice in a deployment, not the accuracy figure.
+**None of the accuracy differences is a result.** The paired difference in answer
+accuracy is -1.4 points with a 95% interval from -7.1 to +2.9, and only three of
+the 35 verdicts differ between the two models. The baseline gap (p = 0.09) and the
+difference in lift (p = 0.31) are not significant either, so "retrieval mattered
+more to the smaller model" is a direction worth testing on a larger set, not a
+finding. At this size, the honest reading is that a local 8B open-weight model
+answered this corpus about as well as the hosted one.
 
-**Retrieval mattered more to the smaller model.** Granite's no-retrieval baseline
-was 8.6 points worse, so the same retrieval bought it 62.9 points against 55.7.
-A model that knows less from memory gains more from being handed the document,
-which is an argument for the retrieval pipeline rather than against the model.
+**The citation difference is real, and it is four times larger than first
+reported.** Granite cited a page it had never been shown in 6 of the 29 answers
+where it cited anything. gpt-4o-mini did so in none of 31. The first version of
+this section said 5%, because the citation parser only understood `[p.12]`.
+Granite often copied the prompt's placeholder instead (`[p.<1>, p.<38>]`) or put
+several pages in one bracket (`[p.23, p.38]`), and the parser read those answers
+as uncited. Nine of Granite's 29 citing answers were invisible to the metric, and
+five of its six unsupported citations were among them. The same bug made Granite
+look 16 points worse than gpt-4o-mini at citing a gold page; parsed correctly it
+is 6 points better, which is within noise. The parser now reads these formats
+(`docintel.generate.parse_citations`, tested on these Granite answers verbatim),
+and no gpt-4o-mini number changes, because gpt-4o-mini always used the exact
+format.
+
+**Four of Granite's six unsupported citations point at page 1**, which none of
+those questions retrieved. One plausible reading is that the `[p.<n>]` placeholder
+in the prompt is being read as a passage number rather than a page number. A
+prompt that shows a concrete example (`[p.12]`) would test that.
 
 **Two caveats.** Latency compares a laptop to a hosted API and is not an
 infrastructure comparison. Cost is not reported: `_cost()` returns 0.0 for models
 absent from `PRICING`, so the near-zero figure for Granite is an artifact of the
 price table, not a measured saving.
 
-**Run-to-run variance is now a known property of this harness**, and it was found
-while setting this comparison up. Determinism was previously verified at the level
-of a single question repeated three times. Across the full 35-question set the
-aggregate moves by a few points between runs on identical inputs, which is the
-number any future comparison has to clear before it means anything.
+**Run-to-run variation, measured rather than assumed.** An earlier version of this
+section explained the accuracy tie by saying the same gpt-4o-mini configuration
+had returned both 94.3% and 95.7%. That comparison was not like for like: the
+95.7% run came before section anchors were added to the GitLab passages, so its
+prompts were different. Comparing the two runs made after that change (same
+dataset and corpus hashes): retrieval returned identical pages for all 35
+questions, 6 of the 35 RAG answers changed wording, and no RAG verdict changed.
+The no-retrieval baseline, which writes longer free-form answers, changed wording
+on 23 questions and verdict on 2, moving from 40.0% to 38.6%. So at temperature 0
+the RAG score held still across these two runs and the baseline did not. Two runs
+is not a noise estimate. Measuring it properly means repeating each configuration
+several times.
 
 ## 9. Reproduce
 

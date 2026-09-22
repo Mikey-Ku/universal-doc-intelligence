@@ -7,14 +7,10 @@ show *why* an answer was produced, not just the answer.
 
 from __future__ import annotations
 
-import re
-
 from .config import settings
-from .generate import generate_answer_with_usage
+from .generate import generate_answer_with_usage, parse_citations
 from .retrievers import build_retriever
 from .tracing import Trace
-
-_CITE = re.compile(r"\[p\.?\s*(\d+)\]")
 
 _PRICE = {  # USD per 1M tokens
     "gpt-4o-mini": (0.15, 0.60),
@@ -52,7 +48,7 @@ def answer_query(
     return {
         "question": question,
         "answer": answer,
-        "citations": [int(m) for m in _CITE.findall(answer)],
+        "citations": parse_citations(answer),
         "chunks": [
             {
                 "page": c["metadata"].get("page_number"),

@@ -38,6 +38,37 @@ def test_cited_pages_parses_inline_citations():
     assert cited_pages("No citation here.") == []
 
 
+def test_cited_pages_reads_loosely_formatted_citations():
+    """Verbatim Granite 3.3 8B answers from run-20260815T164034Z.
+
+    The strict ``[p.12]`` pattern read every one of these as uncited, so the
+    citation metrics were computed on the answers that happened to follow the
+    format exactly, and five unsupported citations went uncounted.
+    """
+    assert cited_pages("were $383.3 billion [p.<1>, p.<38>].") == [1, 38]
+    assert cited_pages("were $394,328 million [p.23, p.38].") == [23, 38]
+    assert cited_pages("was $214,137 million [p.<26>].") == [26]
+    assert cited_pages("2,580 team members in 60 countries [p.<16> and p.<17>].") == [16, 17]
+
+
+def test_cited_pages_other_common_formats():
+    assert cited_pages("as reported (p. 12)") == [12]
+    assert cited_pages("see [page 4 and 6]") == [4, 6]
+    assert cited_pages("the segment table [pp. 12-14]") == [12, 13, 14]
+    assert cited_pages("both years [p.12, 13]") == [12, 13]
+
+
+def test_cited_pages_ignores_numbers_that_are_not_pages():
+    # A section number beside the page is not a second page.
+    assert cited_pages("revenue grew 26% [p.94, Item 7]") == [94]
+    # A bare bracketed number could be a passage index; do not guess.
+    assert cited_pages("as the passage says [1]") == []
+    # Page-like letters inside ordinary words are not markers.
+    assert cited_pages("the top 5 risks (approximately 26%)") == []
+    # The unfilled placeholder itself cites nothing.
+    assert cited_pages("cite as [p.<n>]") == []
+
+
 def test_citation_supported_distinguishes_fabricated_from_off_gold():
     """A citation can be off the gold list yet still be a page the model was shown.
 
