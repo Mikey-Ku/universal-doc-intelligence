@@ -111,10 +111,13 @@ questions none of these differences is significant.
 
 ## 4. Baseline comparison: where retrieval earns its keep
 
-In the current hybrid run (`f52478f`, the file the CI gate reads), corpus answer
-accuracy is **94.3%** against a no-retrieval baseline of **38.6%** (**+55.7
-pts**), with faithfulness **0.971** and no hallucinated answer on the 4
-unanswerable questions. The lift is uneven by document:
+In the current hybrid run (`f52478f`, the file the CI offline gate recomputes),
+the corpus answer score is **94.3%** against a no-retrieval baseline of **38.6%**
+(**+55.7 pts**; paired bootstrap 95% CI [38.6, 72.9]), with faithfulness **0.971**
+and no hallucinated answer on the 4 unanswerable questions. The score gives a
+`partial` verdict half credit. Counting only `correct` verdicts, RAG is right on
+**31 of 35** (88.6%) and the baseline on **11 of 35** (31.4%). Both readings are
+in `evals/results/offline_check.json`. The lift is uneven by document:
 
 - **Apple 10-K**: baseline 18.2%. The model does not hold FY2023 figures, so
   retrieval does nearly all the work.
@@ -208,10 +211,16 @@ Measuring is only half of it; the numbers also have to be *trustworthy*.
   changed. See section 8.
 - **Reproducibility / provenance.** Each run is stamped with the **git SHA** and
   **dataset/corpus content hashes**, so any number can be traced to exact code + data.
-- **Regression gate.** `evals/regression_gate.py` checks results against
-  `thresholds.json` (accuracy, faithfulness, hallucination, latency, cost) and exits
-  non-zero on a breach; a GitHub Actions workflow runs it on every push/PR, so a
-  quality regression **cannot merge**.
+- **Regression gate, and what it does not cover.** GitHub Actions runs two keyless
+  checks on every push. `evals/offline_gate.py` rebuilds every summary number from
+  the stored per-question rows of the committed run (re-parsing citations,
+  recomputing retrieval metrics, scores and CIs with the current code) and fails
+  if any number drops below the committed value or the bars in `thresholds.json`.
+  `evals/bm25_check.py` rebuilds BM25 retrieval from the four source documents and
+  fails if it falls below the BM25 leaderboard row. Neither re-asks the model, so a
+  change that makes generated answers or dense retrieval worse is **not** caught
+  on push. That needs `regression_gate.py --run` (paid OpenAI calls), which
+  `live-eval.yml` runs only when started by hand with an API key.
 - **Adversarial robustness.** `evals/robustness.py` injects "ignore your instructions"
   text into retrieved passages and confirms the system treats context as data, not
   commands (**3/3 probes resisted**).
