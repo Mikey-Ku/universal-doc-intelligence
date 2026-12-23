@@ -181,6 +181,25 @@ def cited_pages(answer: str) -> list[int]:
     return parse_citations(answer)
 
 
+def citation_checks(
+    cited: list[int], gold: list[int], retrieved: list[int]
+) -> tuple[bool | None, bool | None]:
+    """Score one answer's citations two ways, deliberately kept apart.
+
+    - ``citation_correct``: does a citation match a curated gold page? This is a
+      strict LOWER BOUND: when a fact appears in several places, a citation can
+      be right yet not match the gold list. None when the question has no gold.
+    - ``citation_supported``: is every cited page one the model was actually
+      shown? This catches fabricated page numbers and needs no gold curation.
+      None when the answer cites nothing.
+    """
+    citation_correct = (
+        bool(set(cited) & set(gold)) if (gold and cited) else (None if not gold else False)
+    )
+    citation_supported = all(p in retrieved for p in cited) if cited else None
+    return citation_correct, citation_supported
+
+
 # --- per-item evaluation ----------------------------------------------------
 
 
@@ -217,18 +236,7 @@ def evaluate_item(item: dict, collection: str, cfg: RunConfig) -> dict:
     rmetrics = retrieval_metrics(gold, retrieved_pages)
 
     cited = cited_pages(rag_answer)
-    # Two different citation questions, deliberately kept apart:
-    #   - citation_correct: does the citation match a curated gold page? This is a
-    #     strict LOWER BOUND — when a fact appears in several places, a citation can
-    #     be genuinely right yet not match the gold list.
-    #   - citation_supported: is every cited page one the model was actually shown?
-    #     This catches fabricated page numbers and needs no gold curation.
-    citation_correct = (
-        bool(set(cited) & set(gold)) if (gold and cited) else (None if not gold else False)
-    )
-    citation_supported = (
-        all(p in retrieved_pages for p in cited) if cited else None
-    )
+    citation_correct, citation_supported = citation_checks(cited, gold, retrieved_pages)
 
     embed_tokens = len(_ENCODER.encode(question))
     rag_cost = _cost(

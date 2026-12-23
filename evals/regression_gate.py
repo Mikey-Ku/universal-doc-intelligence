@@ -1,9 +1,11 @@
-"""Quality gate — fail the build if the eval regresses below threshold.
+"""Threshold gate: check eval results against the bars in ``thresholds.json``.
 
-Reads the latest evaluation results and checks them against the bars in
-``thresholds.json``. Exits non-zero on any breach, so it can gate a CI pipeline:
-a change that drops answer accuracy or faithfulness, or blows the latency/cost
-budget, cannot merge.
+Without ``--run`` this only reads the committed ``latest.json``, so on its own it
+cannot notice a code change that makes answers worse. CI on every push runs
+``offline_gate.py`` instead, which rebuilds the scores from the stored run
+outputs and applies these same thresholds. With ``--run`` the eval is re-run
+against the models first (paid OpenAI calls); ``live-eval.yml`` does that when
+started by hand with an OPENAI_API_KEY secret.
 
 Usage:
     uv run python evals/regression_gate.py            # check committed latest.json (no API calls)

@@ -1,10 +1,23 @@
-name: eval-gate
+name: CI
 
-# Rigor gate: lint, tests, and an evaluation regression check on every push/PR.
+# Runs on every push and pull request. Needs no API key and spends nothing.
+#
+# What it checks:
+#   quality      lint, unit tests, and the offline eval gate. The gate throws away
+#                the committed summary numbers and rebuilds them from the stored
+#                per-question run outputs (answers, retrieved pages, judge verdicts)
+#                with the current scoring code. Any drop below the committed values,
+#                or below thresholds.json, fails the build.
+#   bm25-replay  rebuilds BM25 retrieval from the four public source documents and
+#                re-scores all 35 questions; fails if it falls below the BM25 row of
+#                the committed leaderboard.
+#
+# What it does NOT check: whether a change alters what the model answers or what
+# dense/hybrid retrieval returns. That needs OpenAI calls; see live-eval.yml.
 on:
   push:
-    branches: [main]
   pull_request:
+  workflow_dispatch:
 
 jobs:
   quality:
@@ -24,14 +37,29 @@ jobs:
       - name: Unit tests
         run: uv run pytest -q
 
-      # Offline gate: checks the committed latest.json against thresholds.json.
-      # No API key needed — catches anyone committing regressed metrics.
-      - name: Eval regression gate (committed metrics)
-        run: uv run python evals/regression_gate.py
+      - name: Offline eval gate (recompute scores from stored run outputs)
+        run: uv run python evals/offline_gate.py
 
-      # Live gate (optional): re-runs the eval against the models. Enable by
-      # adding an OPENAI_API_KEY repository secret, then use --run.
-      # - name: Eval regression gate (live)
-      #   env:
-      #     OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
-      #   run: uv run python evals/regression_gate.py --run
+  bm25-replay:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v3
+
+      - name: Sync dependencies
+        run: uv sync --extra dev
+
+      # The documents are public (Apple IR, arXiv, bitcoin.org, SEC EDGAR) but are
+      # not committed. Cache them by their pinned hashes so CI downloads them once.
+      - name: Cache source documents
+        uses: actions/cache@v4
+        with:
+          path: data/raw
+          key: corpus-${{ hashFiles('evals/corpus.sha256') }}
+
+      - name: Replay BM25 retrieval from source
+        env:
+          SEC_USER_AGENT: ${{ vars.SEC_USER_AGENT }}
+        run: uv run python evals/bm25_check.py --fetch

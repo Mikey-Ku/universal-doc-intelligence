@@ -44,47 +44,19 @@ COLS = [
 ]
 
 
-def main() -> None:
-    p = argparse.ArgumentParser(description="Run the retrieval-strategy ablation sweep.")
-    p.add_argument("--faithfulness", action="store_true")
-    p.add_argument("--top-k", type=int, default=5)
-    args = p.parse_args()
+def render_markdown(board: dict) -> list[str]:
+    """Render the leaderboard markdown from the leaderboard JSON.
 
-    runs = []
-    score_maps: list[dict[str, float]] = []
-    for cfg in LADDER:
-        cfg.faithfulness = args.faithfulness
-        cfg.top_k = args.top_k
-        print(f"\n########## CONFIG: {cfg.label} ##########")
-        payload = run_corpus(cfg, verbose=True)
-        runs.append({
-            "label": cfg.label,
-            "config": cfg.as_dict(),
-            "overall": payload["overall"],
-            "per_document": {d["doc_id"]: d["summary"] for d in payload["documents"]},
-        })
-        score_maps.append(
-            {r["id"]: r["rag_score"] for d in payload["documents"] for r in d["results"]}
-        )
-
-    # Significance of each config's answer accuracy vs the first (dense baseline),
-    # paired per question. Answers the honest question: is the gap real, or noise?
+    Kept separate from the sweep so the offline gate can re-render the committed
+    ``leaderboard.md`` from ``leaderboard.json`` and fail if the two disagree.
+    """
+    runs = board["runs"]
+    stamp = board["stamp"]
+    top_k = board["top_k"]
     base_label = runs[0]["label"]
-    qids = sorted(score_maps[0])
-    for i, run in enumerate(runs):
-        a = [score_maps[i][q] for q in qids]
-        b = [score_maps[0][q] for q in qids]
-        run["vs_dense"] = paired_delta(a, b)
-
-    stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
-    board = {"stamp": stamp, "top_k": args.top_k, "runs": runs}
-    RESULTS_DIR.mkdir(parents=True, exist_ok=True)
-    (RESULTS_DIR / "leaderboard.json").write_text(json.dumps(board, indent=2), encoding="utf-8")
-
-    # markdown leaderboard
     header = "| Config | " + " | ".join(h for _, h in COLS) + " |"
     sep = "|" + "|".join(["---"] * (len(COLS) + 1)) + "|"
-    lines = ["# Ablation Leaderboard", "", f"Run `{stamp}` · top-k {args.top_k} · "
+    lines = ["# Ablation Leaderboard", "", f"Run `{stamp}` · top-k {top_k} · "
              f"corpus = {len(runs[0]['per_document'])} documents", "", header, sep]
     for r in runs:
         o = r["overall"]
@@ -114,6 +86,54 @@ def main() -> None:
             f"{s['delta']:+} | {s['p_value']} | {'**yes**' if s['significant'] else 'no'} |"
         )
     lines.append("")
+    return lines
+
+
+def main() -> None:
+    p = argparse.ArgumentParser(description="Run the retrieval-strategy ablation sweep.")
+    p.add_argument("--faithfulness", action="store_true")
+    p.add_argument("--top-k", type=int, default=5)
+    args = p.parse_args()
+
+    runs = []
+    score_maps: list[dict[str, float]] = []
+    for cfg in LADDER:
+        cfg.faithfulness = args.faithfulness
+        cfg.top_k = args.top_k
+        print(f"\n########## CONFIG: {cfg.label} ##########")
+        payload = run_corpus(cfg, verbose=True)
+        runs.append({
+            "label": cfg.label,
+            "config": cfg.as_dict(),
+            "overall": payload["overall"],
+            "per_document": {d["doc_id"]: d["summary"] for d in payload["documents"]},
+            # Per-question outcomes, so paired tests (answer score and retrieval
+            # hit) can be recomputed offline from the committed file later.
+            # Sweeps before 2026-12 did not store these.
+            "per_question": [
+                {"id": r["id"], "rag_score": r["rag_score"],
+                 "retrieval_hit": r["retrieval_hit"], "retrieved_pages": r["retrieved_pages"]}
+                for d in payload["documents"] for r in d["results"]
+            ],
+        })
+        score_maps.append(
+            {r["id"]: r["rag_score"] for d in payload["documents"] for r in d["results"]}
+        )
+
+    # Significance of each config's answer accuracy vs the first (dense baseline),
+    # paired per question. Answers the honest question: is the gap real, or noise?
+    qids = sorted(score_maps[0])
+    for i, run in enumerate(runs):
+        a = [score_maps[i][q] for q in qids]
+        b = [score_maps[0][q] for q in qids]
+        run["vs_dense"] = paired_delta(a, b)
+
+    stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    board = {"stamp": stamp, "top_k": args.top_k, "runs": runs}
+    RESULTS_DIR.mkdir(parents=True, exist_ok=True)
+    (RESULTS_DIR / "leaderboard.json").write_text(json.dumps(board, indent=2), encoding="utf-8")
+
+    lines = render_markdown(board)
     (RESULTS_DIR / "leaderboard.md").write_text("\n".join(lines), encoding="utf-8")
 
     print("\n\n=== LEADERBOARD ===")

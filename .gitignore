@@ -32,8 +32,8 @@ reports/generated/
 *.trace.json
 *.local.json
 
-# eval results: keep the current metrics + leaderboards (the CI regression gate
-# reads latest.json, and the docs cite the leaderboards), drop per-run archives
+# eval results: keep the current metrics + leaderboards (the CI offline gate
+# recomputes latest.json, and the docs cite the leaderboards), drop per-run archives
 # and the regenerable HTML report.
 evals/results/*
 !evals/results/latest.json
@@ -41,6 +41,8 @@ evals/results/*
 !evals/results/leaderboard.md
 !evals/results/chunk_leaderboard.json
 !evals/results/chunk_leaderboard.md
+!evals/results/offline_check.json
+!evals/results/bm25_offline.json
 
 # os
 .DS_Store
