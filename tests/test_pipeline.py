@@ -74,19 +74,43 @@ def test_answer_retrieves_then_generates(monkeypatch):
     hits = [{"text": "Revenue was $10.", "metadata": {"page_number": 1}, "distance": 0.01}]
     calls: list[tuple[str, object]] = []
 
-    def fake_retrieve(question, top_k, collection=None):
-        calls.append(("retrieve", (question, top_k)))
-        return hits
+    class FakeRetriever:
+        def retrieve(self, question, top_k):
+            calls.append(("retrieve", (question, top_k)))
+            return hits
+
+    def fake_build_retriever(collection=None, strategy="dense", **kw):
+        calls.append(("build_retriever", (collection, strategy)))
+        return FakeRetriever()
 
     def fake_generate_answer(question, chunks):
         calls.append(("generate_answer", (question, chunks)))
         return "Revenue was $10 [p.1]."
 
-    monkeypatch.setattr("docintel.pipeline.retrieve", fake_retrieve)
+    monkeypatch.setattr("docintel.pipeline.build_retriever", fake_build_retriever)
     monkeypatch.setattr("docintel.pipeline.generate_answer", fake_generate_answer)
 
     assert answer("What was revenue?", top_k=3) == "Revenue was $10 [p.1]."
     assert calls == [
+        # The CLI uses the same default retriever as the API and the eval.
+        ("build_retriever", (None, "hybrid")),
         ("retrieve", ("What was revenue?", 3)),
         ("generate_answer", ("What was revenue?", hits)),
     ]
+
+
+def test_answer_strategy_can_be_overridden(monkeypatch):
+    seen: list[str] = []
+
+    class FakeRetriever:
+        def retrieve(self, question, top_k):
+            return []
+
+    def fake_build_retriever(collection=None, strategy="dense", **kw):
+        seen.append(strategy)
+        return FakeRetriever()
+
+    monkeypatch.setattr("docintel.pipeline.build_retriever", fake_build_retriever)
+    monkeypatch.setattr("docintel.pipeline.generate_answer", lambda q, c: "n/a")
+    answer("q", strategy="dense")
+    assert seen == ["dense"]

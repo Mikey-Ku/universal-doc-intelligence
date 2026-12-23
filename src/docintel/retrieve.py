@@ -1,7 +1,9 @@
 """Stage 5 — retrieve: question -> top-k relevant chunks.
 
-Current retrieval is dense-only: embed the question, then query Chroma for the nearest
-stored chunk vectors. Hybrid retrieval and reranking can be added behind this interface.
+The original dense-only path: embed the question, then query Chroma for the nearest
+stored chunk vectors. The CLI, API and eval harness now go through
+``retrievers.build_retriever`` (hybrid by default); this function is kept as the
+minimal dense example.
 """
 
 from __future__ import annotations
