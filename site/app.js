@@ -79,7 +79,7 @@ function kpis() {
       `${c.retrieval_hits} of ${c.retrieval_scored} answerable questions, hybrid retrieval`),
     tile("Citations on pages it was shown",
       [`${c.citations_supported}`, el("span", { class: "of", text: `/${c.answers_with_citations}` })],
-      "answers with citations; none cites a page it never saw"),
+      "answers that cite a page; none cites one it never saw"),
     tile("Unanswerable questions declined",
       [`${c.unanswerable_declined}`, el("span", { class: "of", text: `/${c.unanswerable}` })],
       `only ${c.unanswerable} probes, too few to call it a rate`),
@@ -193,7 +193,12 @@ function select(id, fromClick) {
   detail(r);
   list();
   const btn = document.querySelector('#questions button[aria-current="true"]');
-  if (btn && !fromClick) btn.scrollIntoView({ block: "nearest" });
+  const ul = $("#questions");
+  if (btn && !fromClick && ul.scrollHeight > ul.clientHeight) {
+    // Centre the selected question inside its own list without scrolling the page.
+    const offset = btn.getBoundingClientRect().top - ul.getBoundingClientRect().top;
+    ul.scrollTop += offset - ul.clientHeight / 2 + btn.clientHeight / 2;
+  }
   if (fromClick && window.matchMedia("(max-width: 760px)").matches) {
     $("#detail").scrollIntoView({ behavior: "smooth", block: "start" });
   }

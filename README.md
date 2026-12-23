@@ -28,9 +28,9 @@ A language model asked about a company's latest annual report from memory either
     <td align="center"><h3>87.1%</h3>of answerable questions had a gold page in the top 5 retrieved (27 of 31)</td>
   </tr>
   <tr>
-    <td align="center"><h3>31 / 31</h3>answers with citations cite only pages the model was shown</td>
+    <td align="center"><h3>0 invented pages</h3>all 31 answers that cite a page cite one the model was actually shown</td>
     <td align="center"><h3>4 / 4</h3>unanswerable questions declined (too few to call it a rate)</td>
-    <td align="center"><h3>1.26 s</h3>average time per question, $0.000369 generation cost each, 35 questions</td>
+    <td align="center"><h3>1.26 s</h3>average time per question, $0.000369 generation cost each, 35 questions (this run; the sweep below is a separate run)</td>
   </tr>
 </table>
 
@@ -112,6 +112,7 @@ The full evaluation calls OpenAI: `evals/run_eval.py --strategy hybrid --faithfu
 
 ## Limits
 
+- **The no-retrieval baseline is a floor, not a rival.** The model has never seen the newer filings, so it is expected to lose there. A stronger comparison (the whole document in a long context window) is planned, not run.
 - **35 questions is small.** Enough to show that retrieval matters (the lift is significant), not enough to rank strategies. Most questions are single-fact lookups.
 - **The judge is an LLM from the same family as the generator** (`gpt-4o-mini`). The tooling to measure agreement with a human (`evals/judge_validation.py`, Cohen's kappa) exists, but the 35 human labels are not filled in yet, so the judge is not validated.
 - **Only 4 unanswerable questions**, so "declined 4 of 4" is not a hallucination rate.
@@ -135,4 +136,4 @@ tests/                 unit tests (no network, no key)
 .github/workflows/     eval-gate (CI), live-eval (manual, paid), pages (demo)
 ```
 
-RAG over documents, not fine-tuning. Source documents, vector stores and secrets stay out of git. [`LEARN.md`](LEARN.md) is a short architecture guide and [`ROADMAP.md`](ROADMAP.md) lists what is next.
+[`LEARN.md`](LEARN.md) is a short architecture guide and [`ROADMAP.md`](ROADMAP.md) lists what is next. Source documents, vector stores and secrets stay out of git.
