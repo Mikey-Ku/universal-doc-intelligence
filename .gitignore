@@ -46,3 +46,6 @@ evals/results/*
 
 # os
 .DS_Store
+
+# demo page data, built by scripts/build_demo.py (the Pages workflow builds it)
+site/data.json
