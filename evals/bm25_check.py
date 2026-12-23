@@ -73,8 +73,12 @@ def pins() -> dict[str, str]:
 
 
 def fetch(corpus: list[dict]) -> None:
-    agent = settings.sec_user_agent or os.environ.get(
-        "SEC_USER_AGENT", "docintel-eval research-bot admin@example.com"
+    # An unset GitHub Actions variable arrives as an empty string, so fall
+    # through on any falsy value rather than relying on .get's default.
+    agent = (
+        settings.sec_user_agent
+        or os.environ.get("SEC_USER_AGENT")
+        or "docintel-eval research-bot admin@example.com"
     )
     for doc in corpus:
         path = REPO_ROOT / doc["local_path"]
