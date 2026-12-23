@@ -15,12 +15,12 @@ This file tracks product capabilities, not a time-based schedule.
 - [x] reproducible eval dataset with verified expected answers and source pages
 - [x] evaluation harness for retrieval accuracy, answer grounding, latency, and API cost
 - [x] no-document / vanilla-LLM baseline comparison
-- [x] example report with measured results (`evals/results/latest.md`)
+- [x] example report with measured results (`evals/results/latest.json`, `docs/technical_notes/evaluation-report.md`)
 - [x] multi-document corpus with per-document isolated collections + breakdown
 - [x] standalone HTML evaluation report (`evals/report_html.py`)
 - [x] technical evaluation write-up (`docs/technical_notes/evaluation-report.md`)
 - [x] pluggable retrieval strategies — dense, BM25, hybrid (RRF), rerank (`retrievers.py`)
-- [x] hybrid retrieval — measured best: retrieval 79→92%, answer accuracy 82→94%
+- [x] hybrid retrieval: retrieval hit rate 77.4→87.1%, answer score 87.1→94.3% vs dense (sweep `20260724T230232Z`; not significant at 35 questions, p = 0.193)
 - [x] reranking stage (LLM/Cohere cross-encoder) — improves ranking precision
 - [x] ablation sweep + leaderboard (`evals/sweep.py`) — eval as a decision engine
 - [x] richer eval metrics — recall@k, MRR, nDCG, citation accuracy, faithfulness, hallucination rate

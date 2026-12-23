@@ -75,6 +75,21 @@ class BM25Retriever:
             _BM25_CACHE[collection] = (index, docs, metas)
         self.index, self.docs, self.metas = _BM25_CACHE[collection]
 
+    @classmethod
+    def from_chunks(cls, docs: list[str], metas: list[dict]) -> BM25Retriever:
+        """Build the index straight from chunk texts, with no vector store.
+
+        BM25 needs no embeddings, so this path runs fully offline. The CI
+        retrieval replay (``evals/bm25_check.py``) uses it to rebuild the
+        keyword index from the source documents and re-score the BM25 row of
+        the leaderboard without any API key.
+        """
+        self = cls.__new__(cls)
+        self.collection = None
+        self.index = BM25Okapi([_tok(d) for d in docs]) if docs else None
+        self.docs, self.metas = docs, metas
+        return self
+
     def retrieve(self, question: str, top_k: int) -> list[dict]:
         if not self.index:
             return []

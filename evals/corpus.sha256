@@ -1,0 +1,5 @@
+# SHA-256 of each source document, checked by evals/bm25_check.py before scoring.
+e36d41ed3a32874efba3e33dc89ef7e1329e32a26e91b453cb0e9b680288a783 data/raw/apple-10k.pdf
+23e3249e9a1e75418d82efecab0ea8c4d033b89c93742f63208d47ce01f21233 data/raw/rag-paper.pdf
+b1674191a88ec5cdd733e4240a81803105dc412d6c6708d53ab94fc248f4f553 data/raw/bitcoin.pdf
+57c703201f185848f27a04c14e890e3f958991ab9b7419605576f9d76702e9aa data/raw/sec/gtlb/10-k/000162828026018731/gtlb-20260131.htm

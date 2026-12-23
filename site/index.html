@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>docintel: cited answers over long documents, with the eval behind them</title>
+  <meta name="description" content="Browse the 35 evaluation questions of a retrieval-augmented generation (RAG) system: the stored answer, the pages it cited, the pages it retrieved, and the LLM judge's verdict, next to a no-retrieval baseline.">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/inter@5/index.css">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='4' fill='%23c8352e'/%3E%3C/svg%3E">
+</head>
+<body>
+  <div class="app">
+    <header class="topnav">
+      <h1 class="brand">docintel <span>cited answers over long documents</span></h1>
+      <div class="spacer"></div>
+      <nav class="links" aria-label="Project links">
+        <a href="https://github.com/Mikey-Ku/universal-doc-intelligence">Code</a>
+        <a href="https://github.com/Mikey-Ku/universal-doc-intelligence/blob/main/docs/technical_notes/evaluation-report.md">Evaluation report</a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="kpis" aria-label="Headline results" id="kpis"></section>
+
+      <section class="board">
+        <div class="panel qlist">
+          <h2>35 test questions <small>4 documents, stored run <code id="run-sha"></code></small></h2>
+          <div class="seg" role="group" aria-label="Filter by document" id="doc-filter"></div>
+          <ul id="questions" aria-label="Questions"></ul>
+        </div>
+
+        <article class="panel detail" id="detail" aria-live="polite" tabindex="0" aria-label="Selected question"></article>
+
+        <div class="rail" tabindex="0" role="region" aria-label="Strategies and CI checks">
+          <div class="panel">
+            <h2>Retrieval strategies <small id="sweep-sub"></small></h2>
+            <div id="strategies" class="strategies"></div>
+            <p class="note" id="sig-note"></p>
+          </div>
+          <div class="panel">
+            <h2>What CI checks on every push <small>no API key, no spend</small></h2>
+            <ul class="checks" id="checks"></ul>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>

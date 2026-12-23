@@ -135,8 +135,8 @@ flowchart TD
 This reuses `evals/harness.py` almost as it stands. What changes: the dataset is the
 instructor's, gold pages become gold units, a `refused` verdict joins the existing
 three, policy traps are a new item type, and the scorecard is a page in the console
-rather than a JSON file. The CI gate already exists and already fails a build; here it
-gates a launch instead.
+rather than a JSON file. The CI gate already exists and fails a build when recomputed
+scores drop; here it gates a launch instead.
 
 ## 7. Data model
 

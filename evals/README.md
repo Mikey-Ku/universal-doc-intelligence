@@ -12,7 +12,7 @@ judge. Four metrics:
 | Metric | What it tells you |
 |---|---|
 | **Retrieval hit rate** | Did the top-k retrieved chunks include a page that actually contains the answer? Isolates the retriever from the generator. |
-| **Answer accuracy (RAG)** | Judge verdict (`correct`/`partial`/`incorrect`) on the generated answer. |
+| **Answer score (RAG)** | Judge verdict on the generated answer, scored `correct` = 1, `partial` = 0.5, `incorrect` = 0 and averaged. The strict share (only `correct`) is reported next to it in `results/offline_check.json`. |
 | **Baseline accuracy** | Same questions, no retrieval. The gap (**lift**) is what retrieval is actually worth. |
 | **Latency & cost** | Wall-clock per query and measured API token cost. |
 
@@ -32,7 +32,29 @@ uv run python evals/run_eval.py --top-k 8  # sweep retrieval depth
 ```
 
 Results are written to `evals/results/`: a full `run-<timestamp>.json` (every
-answer, verdict, and reason) and a human-readable `latest.md`.
+answer, verdict, and reason), `latest.json` (the same payload; the committed copy
+is the run every published number comes from) and a human-readable `latest.md`.
+
+## Checks that need no API key (CI runs these on every push)
+
+```bash
+uv run python evals/offline_gate.py         # rebuild every score from the stored rows of latest.json
+uv run python evals/bm25_check.py --fetch   # rebuild BM25 retrieval from the 4 source documents
+```
+
+`offline_gate.py` throws away the committed summary and recomputes it from the
+stored answers, retrieved pages and judge verdicts with the current code
+(citation parser, retrieval metrics, scoring, bootstrap CIs). It fails if any
+number comes out lower than the committed one, if a number breaks
+`thresholds.json`, or if `leaderboard.md` no longer matches `leaderboard.json`.
+`bm25_check.py` downloads the documents (pinned by SHA-256 in `corpus.sha256`),
+re-chunks and re-indexes them, and re-scores BM25 retrieval on all 35 questions;
+it reproduces the leaderboard's BM25 row exactly.
+
+Neither re-asks the model. A change that makes generated answers or dense
+retrieval worse is only caught by the live run, `regression_gate.py --run`
+(paid OpenAI calls), which `.github/workflows/live-eval.yml` runs when started by
+hand with an `OPENAI_API_KEY` secret.
 
 ## The dataset (`dataset.jsonl`)
 

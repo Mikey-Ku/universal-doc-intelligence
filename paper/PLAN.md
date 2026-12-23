@@ -7,8 +7,9 @@ research question, hypotheses and prose of the paper itself are Michael's.*
 ## Where the project stands
 
 The harness is the strong part: retrieval and generation scored separately,
-paired bootstrap tests, provenance hashes on every run, a CI gate that has been
-shown to fail. What it measures is the weak part.
+paired bootstrap tests, provenance hashes on every run, a CI gate that
+recomputes the committed scores and replays BM25 retrieval on every push. What it
+measures is the weak part.
 
 - **The questions are easy and few.** 35 questions over 4 documents, almost all
   single-fact lookups ("In what U.S. state is GitLab incorporated?"). Two of the
